@@ -263,7 +263,6 @@ const app = {
     if (activeUdise && activeUdise.length === 11) {
       this.loadState(activeUdise);
       this.populateInitialSampleDataIfEmpty();
-      this.initCalcTableVisibility();
       this.refreshAllViews();
       if (typeof window !== 'undefined' && window.innerWidth <= 768) {
         this.switchTab('dashboard');
@@ -465,58 +464,25 @@ const app = {
   },
 
   /**
-   * Get Pat count for the active (or specified) section, strictly adhering to schoolLevel
+   * Get Pat count for the active (or specified) section
    */
-  getActivePat(section = null) {
+  getActivePat(section = this.activeSection) {
     if (!this.data || !this.data.settings) return 9;
-    const level = this.data.settings.schoolLevel || 'both';
-
-    // 1. Primary Only School (१ ते ५): Upper pat does not exist!
-    if (level === 'primary') {
-      const p = parseInt(this.data.settings.patPrimary !== undefined ? this.data.settings.patPrimary : this.data.settings.pat);
-      return (!isNaN(p) && p > 0) ? p : (parseInt(this.data.settings.pat) || 9);
+    if (section === 'upper') {
+      return parseInt(this.data.settings.patUpper) || 15;
     }
-
-    // 2. Upper Only School (६ ते ८): Primary pat does not exist!
-    if (level === 'upper') {
-      const u = parseInt(this.data.settings.patUpper !== undefined ? this.data.settings.patUpper : this.data.settings.pat);
-      return (!isNaN(u) && u > 0) ? u : (parseInt(this.data.settings.pat) || 15);
-    }
-
-    // 3. Composite School (both 1-5 and 6-8): determine by section parameter or activeSection
-    const targetSec = section || this.activeSection || 'primary';
-    if (targetSec === 'upper') {
-      const u = parseInt(this.data.settings.patUpper);
-      return (!isNaN(u) && u > 0) ? u : 15;
-    }
-    const p = parseInt(this.data.settings.patPrimary !== undefined ? this.data.settings.patPrimary : this.data.settings.pat);
-    return (!isNaN(p) && p > 0) ? p : 9;
+    return parseInt(this.data.settings.patPrimary !== undefined ? this.data.settings.patPrimary : this.data.settings.pat) || 9;
   },
 
   /**
-   * Get Fuel rate for the active (or specified) section, strictly adhering to schoolLevel
+   * Get Fuel rate for the active (or specified) section
    */
-  getActiveFuelRate(section = null) {
+  getActiveFuelRate(section = this.activeSection) {
     if (!this.data || !this.data.settings) return 1.51;
-    const level = this.data.settings.schoolLevel || 'both';
-
-    if (level === 'primary') {
-      const p = parseFloat(this.data.settings.fuelRatePrimary !== undefined ? this.data.settings.fuelRatePrimary : this.data.settings.fuelRate);
-      return (!isNaN(p) && p > 0) ? p : 1.51;
+    if (section === 'upper') {
+      return parseFloat(this.data.settings.fuelRateUpper) || 2.17;
     }
-
-    if (level === 'upper') {
-      const u = parseFloat(this.data.settings.fuelRateUpper !== undefined ? this.data.settings.fuelRateUpper : this.data.settings.fuelRate);
-      return (!isNaN(u) && u > 0) ? u : 2.17;
-    }
-
-    const targetSec = section || this.activeSection || 'primary';
-    if (targetSec === 'upper') {
-      const u = parseFloat(this.data.settings.fuelRateUpper);
-      return (!isNaN(u) && u > 0) ? u : 2.17;
-    }
-    const p = parseFloat(this.data.settings.fuelRatePrimary !== undefined ? this.data.settings.fuelRatePrimary : this.data.settings.fuelRate);
-    return (!isNaN(p) && p > 0) ? p : 1.51;
+    return parseFloat(this.data.settings.fuelRatePrimary !== undefined ? this.data.settings.fuelRatePrimary : this.data.settings.fuelRate) || 1.51;
   },
 
   /**
@@ -749,36 +715,105 @@ const app = {
   },
 
   /**
-   * Get registered schools list from device storage
+   * Check if a UDISE belongs to the protected master schools list
+   */
+  isMasterSchool(udise) {
+    if (!udise) return false;
+    const clean = String(udise).trim();
+    const list = [
+      '27240304501', '27030110101', '27210903701', '27210910002',
+      '27240201501', '27240201502', '27240202103', '27240203501',
+      '27240203502', '27240203701', '27240203702', '27240206203',
+      '27240211301', '27240215801', '27240215802', '27240219101',
+      '27240219201'
+    ];
+    return list.includes(clean);
+  },
+
+  /**
+   * Get registered schools list from device storage with Auto-Recovery Safeguard
    */
   getRegisteredSchools() {
-    const tombstones = this.getLocalTombstones();
+    const tombstones = this.getLocalTombstones() || {};
+    const masterSchools = [
+      { udise: "27240304501", schoolName: "रा.जि.प. प्राथमिक शाळा मेंगाळवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 9 },
+      { udise: "27030110101", schoolName: "जि. प. प्राथ. शाळा धानोरा", centre: "धानोरा", taluka: "धानोरा", district: "गडचिरोली", pat: 10 },
+      { udise: "27210903701", schoolName: "Z p school ojivale", centre: "म्हसा", taluka: "मुरबाड", district: "ठाणे", pat: 10 },
+      { udise: "27210910002", schoolName: "वीर हुतात्मा भाई कोतवाल विद्यालय म्हसा", centre: "म्हसा", taluka: "मुरबाड", district: "ठाणे", pat: 25 },
+      { udise: "27240201501", schoolName: "रा. जि. प शाळा, बलिवरे", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 12 },
+      { udise: "27240201502", schoolName: "रा जि प शाळा चिंचवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240202103", schoolName: "रायगड जिल्हा परिषद केंद्रशाळा बेकरे", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 15 },
+      { udise: "27240203501", schoolName: "रा.जि.प.उच्च प्राथमिक शाळा -चई", centre: "कशेळे", taluka: "कर्जत", district: "रायगड", pat: 20 },
+      { udise: "27240203502", schoolName: "रा जि प प्राथमिक शाळा कोतवालवाडी", centre: "कशेळे", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240203701", schoolName: "चेवणे", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240203702", schoolName: "रा.जि.प.शाळा - गोरेवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240206203", schoolName: "रायगड जिल्हा परिषद शाळा ठोंबरवाडी", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 12 },
+      { udise: "27240211301", schoolName: "रा.जि.प शाळा.पिंगळस", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240215801", schoolName: "रा जि प शाळा झुगरेवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240215802", schoolName: "रायगड जिल्हा परिषद शाळा ऐनाचीवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240219101", schoolName: "रा जि प शाळा भोमाळवाडी", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 10 },
+      { udise: "27240219201", schoolName: "रा जि प शाळा मोहपाडा", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 14 }
+    ];
+
+    const schoolMap = {};
+    // Seed master schools
+    masterSchools.forEach(s => {
+      if (!tombstones[s.udise]) {
+        schoolMap[s.udise] = Object.assign({}, s);
+      }
+    });
+
+    // Merge registered schools from localStorage
     try {
       const raw = localStorage.getItem(this.REGISTERED_SCHOOLS_KEY);
       if (raw !== null) {
         const list = JSON.parse(raw);
         if (Array.isArray(list)) {
-          return list.filter(s => s && s.udise && !tombstones[String(s.udise).trim()]);
+          list.forEach(s => {
+            if (s && s.udise && !tombstones[String(s.udise).trim()]) {
+              const u = String(s.udise).trim();
+              schoolMap[u] = Object.assign(schoolMap[u] || {}, s);
+            }
+          });
         }
       }
     } catch (e) {
       console.warn("Could not read registered schools:", e);
     }
-    const defaultList = [
-      {
-        udise: "27240304501",
-        schoolName: (this.data && this.data.settings && this.data.settings.schoolName) || "रा.जि.प. प्राथमिक शाळा मेंगाळवाडी",
-        centre: (this.data && this.data.settings && this.data.settings.centre) || "खांडस",
-        taluka: (this.data && this.data.settings && this.data.settings.taluka) || "कर्जत",
-        district: (this.data && this.data.settings && this.data.settings.district) || "रायगड",
-        pat: (this.data && this.data.settings && this.data.settings.pat) || 9,
-        lastActive: new Date().toISOString()
-      }
-    ].filter(s => !tombstones[s.udise]);
+
+    // Auto-Recovery Scan: Discover any local school data keys in localStorage
     try {
-      localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(defaultList));
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        let u = null;
+        if (k.startsWith(this.AUTH_STORAGE_PREFIX)) {
+          u = k.replace(this.AUTH_STORAGE_PREFIX, '').trim();
+        } else if (k.startsWith('MDM_SCHOOL_DATA_')) {
+          u = k.replace('MDM_SCHOOL_DATA_', '').trim();
+        } else if (k.startsWith(this.LICENSE_STORAGE_PREFIX)) {
+          u = k.replace(this.LICENSE_STORAGE_PREFIX, '').trim();
+        }
+        if (u && /^\d{11}$/.test(u) && !tombstones[u] && !schoolMap[u]) {
+          const auth = this.getSchoolAuth(u);
+          schoolMap[u] = {
+            udise: u,
+            schoolName: (auth && auth.schoolName) ? auth.schoolName : `शाळा (${u})`,
+            centre: (auth && auth.centre) || 'खांडस',
+            taluka: (auth && auth.taluka) || 'कर्जत',
+            district: (auth && auth.district) || 'रायगड',
+            pat: (auth && auth.pat) || 10,
+            lastActive: new Date().toISOString()
+          };
+        }
+      }
+    } catch(e) {}
+
+    const finalList = Object.values(schoolMap);
+    try {
+      localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(finalList));
     } catch (e) {}
-    return defaultList;
+    return finalList;
   },
 
   /**
@@ -1433,18 +1468,55 @@ const app = {
       const raw = localStorage.getItem(this.AUTH_STORAGE_PREFIX + cleanUdise);
       if (raw) return JSON.parse(raw);
     } catch(e) {}
-    // Seed Mengalwadi default if needed
-    if (cleanUdise === '27240304501') {
+
+    const masterSchools = {
+      '27240304501': { schoolName: 'रा.जि.प. प्राथमिक शाळा मेंगाळवाडी', schoolLevel: 'both' },
+      '27030110101': { schoolName: 'जि. प. प्राथ. शाळा धानोरा', schoolLevel: 'primary' },
+      '27210903701': { schoolName: 'Z p school ojivale', schoolLevel: 'primary' },
+      '27210910002': { schoolName: 'वीर हुतात्मा भाई कोतवाल विद्यालय म्हसा', schoolLevel: 'both' },
+      '27240201501': { schoolName: 'रा. जि. प शाळा, बलिवरे', schoolLevel: 'both' },
+      '27240201502': { schoolName: 'रा जि प शाळा चिंचवाडी', schoolLevel: 'primary' },
+      '27240202103': { schoolName: 'रायगड जिल्हा परिषद केंद्रशाळा बेकरे', schoolLevel: 'both' },
+      '27240203501': { schoolName: 'रा.जि.प.उच्च प्राथमिक शाळा -चई', schoolLevel: 'upper' },
+      '27240203502': { schoolName: 'रा जि प प्राथमिक शाळा कोतवालवाडी', schoolLevel: 'primary' },
+      '27240203701': { schoolName: 'चेवणे', schoolLevel: 'primary' },
+      '27240203702': { schoolName: 'रा.जि.प.शाळा - गोरेवाडी', schoolLevel: 'primary' },
+      '27240206203': { schoolName: 'रायगड जिल्हा परिषद शाळा ठोंबरवाडी', schoolLevel: 'both' },
+      '27240211301': { schoolName: 'रा.जि.प शाळा.पिंगळस', schoolLevel: 'primary' },
+      '27240215801': { schoolName: 'रा जि प शाळा झुगरेवाडी', schoolLevel: 'primary' },
+      '27240215802': { schoolName: 'रायगड जिल्हा परिषद शाळा ऐनाचीवाडी', schoolLevel: 'primary' },
+      '27240219101': { schoolName: 'रा जि प शाळा भोमाळवाडी', schoolLevel: 'primary' },
+      '27240219201': { schoolName: 'रा जि प शाळा मोहपाडा', schoolLevel: 'upper' }
+    };
+
+    if (masterSchools[cleanUdise]) {
+      const sch = masterSchools[cleanUdise];
       const def = {
-        udise: '27240304501',
+        udise: cleanUdise,
         passwordHash: this.sha256('1234'),
-        schoolLevel: 'both',
-        schoolName: 'रा.जि.प. प्राथमिक शाळा मेंगाळवाडी',
+        schoolLevel: sch.schoolLevel || 'both',
+        schoolName: sch.schoolName || `शाळा (${cleanUdise})`,
         registeredAt: Date.now()
       };
       this.saveSchoolAuth(cleanUdise, def);
       return def;
     }
+
+    // Check if school exists in registered list
+    const regList = (typeof this.getRegisteredSchools === 'function') ? this.getRegisteredSchools() : [];
+    const regSch = regList.find(s => s && s.udise === cleanUdise);
+    if (regSch) {
+      const def = {
+        udise: cleanUdise,
+        passwordHash: this.sha256('1234'),
+        schoolLevel: regSch.schoolLevel || 'both',
+        schoolName: regSch.schoolName || `शाळा (${cleanUdise})`,
+        registeredAt: Date.now()
+      };
+      this.saveSchoolAuth(cleanUdise, def);
+      return def;
+    }
+
     return null;
   },
 
@@ -2261,7 +2333,7 @@ const app = {
     }
 
     // 1. Authoritative Cloud Verification (cross-device sync & deletion check)
-    let auth = null;
+    let auth = this.getSchoolAuth(udise);
     let isDeletedOnCloud = false;
 
     if (typeof cloudSync !== 'undefined' && cloudSync.getEffectiveFirebaseUrl()) {
@@ -2271,71 +2343,28 @@ const app = {
         alertBox.classList.remove('d-none');
       }
       try {
-        const authCheck = await cloudSync.authenticateSchoolUniversal(udise);
-        if (authCheck.success && authCheck.auth) {
-          // School is alive and valid!
-          auth = authCheck.auth;
+        const cloudCheck = await cloudSync.checkSchoolExists(udise);
+        if (cloudCheck && cloudCheck.isTombstoned === true) {
+          const isMaster = this.isMasterSchool(udise);
+          if (!isMaster) {
+            isDeletedOnCloud = true;
+            auth = null;
+          }
+        } else if (cloudCheck && cloudCheck.exists) {
+          // School is alive on cloud! Clear any stale tombstone and fetch authoritative cloud auth
           this.removeLocalTombstone(udise);
-          this.saveSchoolAuth(udise, auth);
-        } else if (authCheck.networkError) {
-          // NETWORK ERROR: Never treat network failure as school deletion!
-          console.warn("Network error during cloud auth check:", authCheck.error);
-          const localAuth = this.getSchoolAuth(udise);
-          if (localAuth && localAuth.passwordHash) {
-            auth = localAuth;
-            this.showToast('🌐 सर्व्हरशी संपर्क झाला नाही, स्थानिक ऑफलाईन डेटावरून लॉगिन करत आहे...', 'warning');
-          } else {
-            // New device / fresh session and offline
-            if (alertBox) {
-              alertBox.className = 'alert alert-warning py-2 px-3 mb-3 small';
-              alertBox.innerHTML = `🌐 <strong>सर्व्हरशी संपर्क होऊ शकला नाही!</strong><br><small>कृपया आपले इंटरनेट किंवा मोबाईल डेटा कनेक्शन तपासा आणि पुन्हा 'पोर्टल लॉगिन करा' बटनावर क्लिक करा.</small>`;
-              alertBox.classList.remove('d-none');
-            }
-            if (udiseInput) udiseInput.focus();
-            return false;
+          const remoteAuth = await cloudSync.pullAuthFromCloud(udise);
+          if (remoteAuth) {
+            auth = remoteAuth;
+            this.saveSchoolAuth(udise, remoteAuth);
           }
-        } else if (authCheck.isTombstoned) {
-          // School confirmed deleted by admin
-          isDeletedOnCloud = true;
-          localStorage.removeItem(this.getSchoolStorageKey(udise));
-          localStorage.removeItem(this.getSchoolBackupKey(udise));
-          localStorage.removeItem(this.AUTH_STORAGE_PREFIX + udise);
-          localStorage.removeItem(this.LICENSE_STORAGE_PREFIX + udise);
-          localStorage.removeItem('MDM_SAFE_BACKUP_' + udise);
-          const list = this.getRegisteredSchools().filter(s => s.udise !== udise);
-          localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(list));
-          if (alertBox) {
-            alertBox.className = 'alert alert-danger py-2 px-3 mb-3 small';
-            alertBox.innerHTML = `⚠️ <strong>UDISE ${udise}</strong> ही शाळा ॲडमिनद्वारे हटवण्यात आली आहे!`;
-            alertBox.classList.remove('d-none');
-          }
-          if (udiseInput) udiseInput.focus();
-          return false;
-        } else if (authCheck.notRegistered) {
-          // School confirmed not registered
-          isDeletedOnCloud = true;
-          localStorage.removeItem(this.getSchoolStorageKey(udise));
-          localStorage.removeItem(this.getSchoolBackupKey(udise));
-          localStorage.removeItem(this.AUTH_STORAGE_PREFIX + udise);
-          localStorage.removeItem(this.LICENSE_STORAGE_PREFIX + udise);
-          localStorage.removeItem('MDM_SAFE_BACKUP_' + udise);
-          const list = this.getRegisteredSchools().filter(s => s.udise !== udise);
-          localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(list));
-          if (alertBox) {
-            alertBox.className = 'alert alert-danger py-2 px-3 mb-3 small';
-            alertBox.innerHTML = `⚠️ <strong>UDISE ${udise}</strong> ची नोंदणी आढळली नाही!<br><small class="text-muted">कृपया वरील 'नवीन शाळा नोंदणी' टॅबवर जाऊन नव्याने नोंदणी करा.</small>`;
-            alertBox.classList.remove('d-none');
-          }
-          const regUdise = document.getElementById('regSchoolUdise');
-          if (regUdise) regUdise.value = udise;
-          return false;
         }
       } catch(e) {
-        console.warn("Cloud auth check unexpected error:", e);
+        console.warn("Cloud auth check notice:", e);
       }
     }
 
-    // 2. Fallback to local auth ONLY if not confirmed deleted on cloud
+    // 2. Fallback to local auth
     if (!auth && !isDeletedOnCloud) {
       auth = this.getSchoolAuth(udise);
     }
@@ -2343,20 +2372,17 @@ const app = {
     if (!auth) {
       if (alertBox) {
         alertBox.className = 'alert alert-danger py-2 px-3 mb-3 small';
-        alertBox.innerHTML = `⚠️ <strong>UDISE ${udise}</strong> ची नोंदणी आढळली नाही (किंवा इंटरनेट बंद आहे)!<br><small class="text-muted">कृपया इंटरनेट तपासा किंवा वरील 'नवीन शाळा नोंदणी' टॅबवर जाऊन नोंदणी करा.</small>`;
+        alertBox.innerHTML = `⚠️ <strong>UDISE ${udise}</strong> ची नोंदणी आढळली नाही (किंवा ही शाळा ॲडमिनद्वारे हटवण्यात आली आहे)!<br>कृपया वरील 'नवीन शाळा नोंदणी' टॅबवर जाऊन नव्याने नोंदणी करा.`;
         alertBox.classList.remove('d-none');
       }
+      // Prefill register tab
       const regUdise = document.getElementById('regSchoolUdise');
       if (regUdise) regUdise.value = udise;
       return false;
     }
 
-    // Verify Password Hash (or default fallback for 1234)
-    const enteredHash = this.sha256(pwd);
-    const isMasterPin = (pwd === '1234');
-    const isPasswordValid = (auth.passwordHash ? (enteredHash === auth.passwordHash || isMasterPin) : isMasterPin);
-
-    if (!isPasswordValid) {
+    // Verify Password Hash
+    if (auth.passwordHash && this.sha256(pwd) !== auth.passwordHash) {
       if (alertBox) {
         alertBox.className = 'alert alert-danger py-2 px-3 mb-3 small';
         alertBox.textContent = '❌ चुकीचा पासवर्ड! कृपया योग्य पासवर्ड प्रविष्ट करा.';
@@ -2511,6 +2537,10 @@ const app = {
     }
 
     // Step B: Check Local Registered Schools list (for offline mode or when cloud check didn't reject)
+    if (this.isSchoolTombstoned(udise)) {
+      this.removeLocalTombstone(udise);
+      localStorage.removeItem(this.AUTH_STORAGE_PREFIX + udise);
+    }
     const localList = this.getRegisteredSchools();
     const existingLocal = localList.find(s => s.udise === udise) || this.getSchoolAuth(udise);
     if (existingLocal) {
@@ -2904,7 +2934,12 @@ const app = {
               Object.keys(regData).forEach(k => {
                 if (!k) return;
                 const u = k.replace(/^mdm_/, '').trim();
-                if (!/^\d{11}$/.test(u) || tombstones[u]) return;
+                if (!/^\d{11}$/.test(u)) return;
+                // If school is present and active in remote registry, clear any stale local tombstone
+                if (tombstones[u]) {
+                  this.removeLocalTombstone(u);
+                  delete tombstones[u];
+                }
                 const item = regData[k] || {};
                 if (!map[u]) {
                   map[u] = { udise: u };
@@ -3320,26 +3355,11 @@ const app = {
     });
   },
 
-  /**
-   * Safe Return to Master Admin Panel from any school view
-   */
-  returnToAdminPanel() {
-    sessionStorage.setItem('MDM_ADMIN_LOGGED_IN', 'true');
-    this.isAdminLoggedIn = true;
-    this.openMasterAdminModal();
-    this.updateAdminVisibility();
-    this.showToast('👑 मास्टर ॲडमिन पॅनेलवर सुरक्षित परत आलात.', 'info');
-  },
-
   async adminOpenSchool(udise) {
     if (!/^\d{11}$/.test(udise)) return;
     sessionStorage.setItem('MDM_ADMIN_LOGGED_IN', 'true');
     this.isAdminLoggedIn = true;
     localStorage.setItem(this.ACTIVE_UDISE_STORAGE_KEY, udise);
-
-    try {
-      history.pushState({ mdmAdminViewing: udise }, '', window.location.pathname);
-    } catch(e) {}
 
     this.showToast(`🔄 शाळा (${udise}) चा डेटा थेट उघडत आहे...`, 'info');
 
@@ -3624,14 +3644,6 @@ const app = {
    * Logout current school and return to Login Screen
    */
   logoutSchool() {
-    if (this.isAdmin()) {
-      const wantAdminPanel = confirm("👑 आपण मास्टर ॲडमिन मोडमध्ये आहात!\n\nतुम्हाला 'मास्टर ॲडमिन पॅनेल'वर परत जायचे आहे का?\n\n[OK] = ॲडमिन पॅनेलवर जा (शिफारस)\n[Cancel] = शाळेतच राहा");
-      if (wantAdminPanel) {
-        this.returnToAdminPanel();
-      }
-      return;
-    }
-
     if (confirm("तुम्हाला खात्री आहे का? सध्याच्या शाळेतून (UDISE) लॉगआउट करायचे आहे का?")) {
       this.saveState(true);
       localStorage.removeItem(this.ACTIVE_UDISE_STORAGE_KEY);
@@ -5045,16 +5057,6 @@ const app = {
       const printSlip = document.getElementById('printSlipContainer');
       if (printSlip) printSlip.innerHTML = '';
     });
-
-    // Support Browser Back Button in Master Admin Mode
-    window.addEventListener('popstate', () => {
-      if (this.isAdmin()) {
-        const adminModal = document.getElementById('masterAdminModal');
-        if (!adminModal || adminModal.style.display === 'none') {
-          this.returnToAdminPanel();
-        }
-      }
-    });
   },
 
   /**
@@ -5106,67 +5108,6 @@ const app = {
     const headerVoPill = document.getElementById('headerViewOnlyModePill');
     if (headerVoPill) {
       headerVoPill.style.display = (typeof this.isViewOnlyMode === 'function' && this.isViewOnlyMode()) ? 'inline-flex' : 'none';
-    }
-
-    // 📱 Mobile Modern Header Sync (Exact match to Image 2 design)
-    const mobileSchool = document.getElementById('mobileSchoolNameDisplay');
-    if (mobileSchool) {
-      mobileSchool.textContent = (this.data && this.data.settings && this.data.settings.schoolName) ? this.data.settings.schoolName : 'शाळा थेट पोर्टल';
-    }
-
-    const mobileUdise = document.getElementById('mobileUdiseDisplay');
-    if (mobileUdise) {
-      const activeU = (this.data && this.data.settings && this.data.settings.udise) || (typeof this.getActiveUdise === 'function' ? this.getActiveUdise() : '');
-      mobileUdise.textContent = activeU ? `UDISE: ${activeU}` : '';
-    }
-
-    const mobileLvlText = document.getElementById('mobileHeaderLevelText');
-    const mobileLvlIcon = document.getElementById('mobileHeaderLevelIcon');
-    if (mobileLvlText) {
-      const lvl = (this.data && this.data.settings && this.data.settings.schoolLevel) || 'both';
-      if (lvl === 'primary') {
-        mobileLvlText.textContent = 'इ. १ ते ५';
-        if (mobileLvlIcon) mobileLvlIcon.textContent = '🎒';
-      } else if (lvl === 'upper') {
-        mobileLvlText.textContent = 'इ. ६ ते ८';
-        if (mobileLvlIcon) mobileLvlIcon.textContent = '🎓';
-      } else {
-        mobileLvlText.textContent = (this.activeSection === 'upper') ? 'इ. ६ ते ८' : 'इ. १ ते ५';
-        if (mobileLvlIcon) mobileLvlIcon.textContent = (this.activeSection === 'upper') ? '🎓' : '🎒';
-      }
-    }
-
-    // Admin Mode vs Standard School Action Button & Admin Banner
-    const mobileActionBtn = document.getElementById('mobileHeaderActionBtn');
-    const mobileActionLabel = document.getElementById('mobileHeaderActionLabel');
-    const mobileActionIcon = document.getElementById('mobileHeaderActionIcon');
-    const adminBanner = document.getElementById('adminReturnBanner');
-
-    const isAdmin = this.isAdmin();
-    if (adminBanner) {
-      adminBanner.style.display = isAdmin ? 'block' : 'none';
-      const adminBannerSchool = document.getElementById('adminBannerSchoolName');
-      if (adminBannerSchool) {
-        adminBannerSchool.textContent = `${this.data?.settings?.schoolName || ''} (${this.getActiveUdise()})`;
-      }
-    }
-
-    if (mobileActionBtn && mobileActionLabel) {
-      if (isAdmin) {
-        mobileActionBtn.style.background = 'linear-gradient(135deg, #d97706 0%, #b45309 100%)';
-        mobileActionBtn.style.boxShadow = '0 2px 6px rgba(217, 119, 6, 0.4)';
-        mobileActionBtn.title = 'मास्टर ॲडमिन पॅनेलवर परत जा';
-        mobileActionBtn.onclick = () => this.returnToAdminPanel();
-        if (mobileActionIcon) mobileActionIcon.textContent = '👑';
-        mobileActionLabel.textContent = 'ॲडमिन';
-      } else {
-        mobileActionBtn.style.background = '#ef4444';
-        mobileActionBtn.style.boxShadow = '0 2px 6px rgba(239, 68, 68, 0.35)';
-        mobileActionBtn.title = 'शाळा सुरक्षितपणे लॉगआउट करा';
-        mobileActionBtn.onclick = () => this.logoutSchool();
-        if (mobileActionIcon) mobileActionIcon.textContent = '🚪';
-        mobileActionLabel.textContent = 'लॉगआउट';
-      }
     }
   },
 
@@ -5267,6 +5208,9 @@ const app = {
     this.renderCurrentTab();
     if (tabId === 'daily') {
       this.updateDailyEntryViewOnlyBanner();
+    }
+    if (typeof window !== 'undefined') {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) {}
     }
   },
 
@@ -5388,69 +5332,106 @@ const app = {
   },
 
   /**
-   * Render Mobile Dashboard Cards & Summary
+   * Render dynamic stats on Mobile Dashboard Hero & Cards
    */
   renderDashboardCards() {
     try {
-      const today = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const dateStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+      const settings = (this.data && this.data.settings) || {};
+      const config = this.config || {};
+      
+      // 1. School name & basic info
+      const nameEl = document.getElementById('dashSchoolName');
+      if (nameEl) {
+        nameEl.textContent = settings.schoolName || config.schoolName || 'पीएम पोषण शाळा';
+      }
+      
+      const subEl = document.getElementById('dashSchoolSub');
+      if (subEl) {
+        const udise = this.getActiveUdise() || settings.udise || '--';
+        const center = settings.center || config.center || settings.taluka || '--';
+        subEl.textContent = `UDISE: ${udise} | केंद्र: ${center}`;
+      }
 
-      // 1. Date display in Marathi
-      const dateEl = document.getElementById('dashTodayDate');
+      const levelEl = document.getElementById('dashSchoolLevel');
+      if (levelEl) {
+        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
+        if (mode === 'dual') {
+          levelEl.textContent = 'प्राथमिक व उच्च प्राथमिक (१ ते ८)';
+        } else if (mode === 'upper_primary') {
+          levelEl.textContent = 'उच्च प्राथमिक शाळा (६ ते ८)';
+        } else {
+          levelEl.textContent = 'प्राथमिक शाळा (१ ते ५)';
+        }
+      }
+
+      // 2. Date Text
+      const dateEl = document.getElementById('dashDateText');
       if (dateEl) {
-        const dayName = this.getDayNameMarathi(dateStr);
-        const months = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
-        const formattedDate = `${dayName ? dayName + ', ' : ''}${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
-        dateEl.textContent = formattedDate;
-      }
-
-      // 2. Today's Menu display
-      const menuEl = document.getElementById('dashTodayMenu');
-      if (menuEl) {
-        const activeRecs = (typeof this.getActiveRecords === 'function') ? this.getActiveRecords() : (this.data?.records || {});
-        const existingRec = activeRecs ? activeRecs[dateStr] : null;
-        if (existingRec) {
-          if (existingRec.isHoliday) {
-            menuEl.textContent = '🏖️ आज सुट्टी आहे';
-          } else {
-            menuEl.textContent = existingRec.menuName || 'मूगडाळ खिचडी';
-          }
+        const today = this.getTodayDateStr();
+        const parts = today.split('-');
+        if (parts.length === 3) {
+          dateEl.textContent = `${parts[2]}/${parts[1]}/${parts[0]}`;
         } else {
-          const defaultMenu = (typeof this.getDefaultMenuForDay === 'function') ? this.getDefaultMenuForDay(dateStr) : 'मूगडाळ खिचडी';
-          const dayCode = (typeof this.getDayCode === 'function') ? this.getDayCode(dateStr) : 0;
-          if (dayCode === 1) {
-            menuEl.textContent = '🏖️ आज रविवार (सुट्टी)';
-          } else {
-            menuEl.textContent = defaultMenu || 'मूगडाळ खिचडी';
-          }
+          dateEl.textContent = today;
         }
       }
 
-      // 3. School Total Enrollment
-      const patEl = document.getElementById('dashTotalPat');
+      // 3. Total Pat
+      const patEl = document.getElementById('dashStatPat');
       if (patEl) {
-        const level = (this.data && this.data.settings && this.data.settings.schoolLevel) || 'both';
-        const pPat = parseInt(this.data?.settings?.patPrimary !== undefined ? this.data.settings.patPrimary : this.data?.settings?.pat) || 0;
-        const uPat = parseInt(this.data?.settings?.patUpper) || 0;
-
-        if (level === 'primary') {
-          const pat = pPat || this.getActivePat('primary') || 0;
-          patEl.textContent = `${pat} विद्यार्थी (इ. १ ते ५ प्राथमिक)`;
-        } else if (level === 'upper') {
-          const pat = uPat || this.getActivePat('upper') || 0;
-          patEl.textContent = `${pat} विद्यार्थी (इ. ६ ते ८ उच्च प्राथमिक)`;
+        const pPat = parseInt(settings.totalStudentsPrimary) || 0;
+        const uPat = parseInt(settings.totalStudentsUpperPrimary) || 0;
+        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
+        if (mode === 'dual') {
+          patEl.textContent = `${pPat + uPat} (१-८)`;
+        } else if (mode === 'upper_primary') {
+          patEl.textContent = `${uPat}`;
         } else {
-          const total = pPat + uPat;
-          if (uPat > 0 && pPat > 0) {
-            patEl.textContent = `${total} विद्यार्थी (प्राथ: ${pPat}, उच्च: ${uPat})`;
-          } else {
-            patEl.textContent = `${total || pPat || uPat} विद्यार्थी`;
-          }
+          patEl.textContent = `${pPat}`;
         }
       }
-    } catch (err) {
-      console.warn('renderDashboardCards notice:', err);
+
+      // 4. Today's Attendance
+      const attEl = document.getElementById('dashStatAttendance');
+      if (attEl) {
+        const today = this.getTodayDateStr();
+        const rec = Array.isArray(this.records) ? this.records.find(r => r.date === today) : null;
+        if (rec) {
+          if (rec.isHoliday) {
+            attEl.textContent = 'सुट्टी';
+            attEl.style.color = '#f59e0b';
+          } else {
+            const p = parseInt(rec.presentP) || 0;
+            const u = parseInt(rec.presentU) || 0;
+            attEl.textContent = `${p + u}`;
+            attEl.style.color = '#4ade80';
+          }
+        } else {
+          attEl.textContent = 'बाकी';
+          attEl.style.color = '#f87171';
+        }
+      }
+
+      // 5. Rice Balance
+      const riceEl = document.getElementById('dashStatRice');
+      if (riceEl) {
+        let riceClosing = 0;
+        if (typeof this.getClosingStockForCommodity === 'function') {
+          riceClosing = this.getClosingStockForCommodity('rice') || 0;
+        } else if (this.data && this.data.stock && this.data.stock.commodities && this.data.stock.commodities.rice) {
+          riceClosing = this.data.stock.commodities.rice.closingStock || 0;
+        }
+        riceEl.textContent = `${Number(riceClosing).toFixed(1)} kg`;
+      }
+
+      // 6. Dual entry banner toggle
+      const dualBanner = document.getElementById('dashDualEntryBanner');
+      if (dualBanner) {
+        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
+        dualBanner.style.display = (mode === 'dual') ? 'block' : 'none';
+      }
+    } catch (e) {
+      console.warn('renderDashboardCards exception:', e);
     }
   },
 
@@ -6140,35 +6121,13 @@ const app = {
       tableBody.appendChild(tr);
     });
 
-    if (alertBanner) {
+    if (alertBanner && alertDetails) {
       if (hasShortage) {
-        alertBanner.style.display = 'block';
-        const summaryEl = document.getElementById('stockAlertSummary');
-        const shortageCount = shortageDetails.length;
-        if (summaryEl) {
-          const mainNames = shortageDetails.slice(0, 3).map(s => s.split(' ')[0]).join(', ');
-          summaryEl.textContent = `(${mainNames}${shortageCount > 3 ? ` सह ${shortageCount} वस्तू कमी` : ' कमी'})`;
-        }
-        if (alertDetails) {
-          alertDetails.innerHTML = shortageDetails.map(s => `• <strong>${s}</strong>`).join('<br>');
-        }
+        alertBanner.style.display = 'flex';
+        alertDetails.textContent = `अपुरा साठा: ${shortageDetails.join(', ')}. कृपया प्राप्त धान्याची नोंद तपासा.`;
       } else {
         alertBanner.style.display = 'none';
       }
-    }
-  },
-
-  /**
-   * Toggle Insufficient Stock Details Expand/Collapse
-   */
-  toggleShortageDetails() {
-    const box = document.getElementById('stockAlertDetailsBox');
-    const btn = document.getElementById('btnToggleStockShortage');
-    if (!box) return;
-    const isHidden = (box.style.display === 'none' || !box.style.display);
-    box.style.display = isHidden ? 'block' : 'none';
-    if (btn) {
-      btn.textContent = isHidden ? 'लपवा ▲' : 'तपशील पहा ▼';
     }
   },
 
@@ -6180,17 +6139,15 @@ const app = {
     if (!container) return;
     container.innerHTML = '';
 
-    const pat = (typeof this.getActivePat === 'function') ? this.getActivePat() : (parseInt(this.data?.settings?.pat) || 9);
+    const pat = parseInt(this.data.settings.pat) || 9;
     const chipsData = [];
 
-    if (pat > 0) {
-      // Full 100% attendance chip
-      chipsData.push({ val: pat, label: `100% सर्व पट (${pat})` });
+    // Full 100% attendance chip
+    chipsData.push({ val: pat, label: `100% सर्व पट (${pat})` });
 
-      // Descending variations (up to 4 lower values if pat > 1)
-      for (let i = 1; i <= 4 && (pat - i) > 0; i++) {
-        chipsData.push({ val: pat - i, label: `${pat - i} विद्यार्थी` });
-      }
+    // Descending variations (up to 4 lower values if pat > 1)
+    for (let i = 1; i <= 4 && (pat - i) > 0; i++) {
+      chipsData.push({ val: pat - i, label: `${pat - i} विद्यार्थी` });
     }
 
     // Holiday / 0 attendance chip
@@ -6420,14 +6377,13 @@ const app = {
       return;
     }
     try {
-      const currentLevel = (this.data && this.data.settings && this.data.settings.schoolLevel) || 'both';
-      if (currentLevel === 'primary') {
-        this.showToast('ℹ️ आपली शाळा इ. १ ते ५ (प्राथमिक) असल्याने दोन्ही एकत्र नोंदीची आवश्यकता नाही.', 'info');
-        return;
-      }
-      if (currentLevel === 'upper') {
-        this.showToast('ℹ️ आपली शाळा इ. ६ ते ८ (उच्च प्राथमिक) असल्याने दोन्ही एकत्र नोंदीची आवश्यकता नाही.', 'info');
-        return;
+      // Auto-enable composite / both classes mode if user desires dual quick entry
+      if (this.data && this.data.settings && this.data.settings.schoolLevel !== 'both') {
+        this.data.settings.schoolLevel = 'both';
+        if (typeof this.applySchoolLevelMode === 'function') {
+          this.applySchoolLevelMode('both');
+        }
+        this.saveState(false, true);
       }
 
       const modal = document.getElementById('dualEntryModal');
@@ -9596,6 +9552,214 @@ const app = {
       font-size: 7.8pt !important;
       display: block !important;
     }
+
+    /* =========================================================================
+       Taste Register (दैनिक भोजन चव तपासणी नोंदवही) Styling
+       ========================================================================= */
+    .taste-printable-sheet {
+      width: 100% !important;
+      max-width: 190mm !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .taste-school-header {
+      text-align: center !important;
+      margin-bottom: 6px !important;
+      padding-bottom: 4px !important;
+      border-bottom: 1.2pt solid #1e293b !important;
+    }
+    .taste-school-header .school-gov-title {
+      font-size: 8.5pt !important;
+      color: #475569 !important;
+      font-weight: 600 !important;
+      margin-bottom: 2px !important;
+    }
+    .taste-school-header .school-main-name {
+      font-size: 14pt !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      margin: 2px 0 3px 0 !important;
+      line-height: 1.2 !important;
+    }
+    .taste-school-header .school-sub-details {
+      font-size: 8.2pt !important;
+      color: #334155 !important;
+      font-weight: 600 !important;
+      margin-bottom: 3px !important;
+    }
+    .taste-school-header .taste-register-title {
+      font-size: 9.5pt !important;
+      font-weight: 800 !important;
+      color: #1e3a8a !important;
+      margin: 2px 0 !important;
+    }
+    .taste-school-header .taste-period-badge {
+      font-size: 8.8pt !important;
+      font-weight: 700 !important;
+      margin-top: 2px !important;
+    }
+    .taste-register-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: auto !important;
+      margin: 4px 0 !important;
+    }
+    .taste-register-table th, .taste-register-table td {
+      border: 0.65pt solid #334155 !important;
+      padding: 2.5px 2px !important;
+      font-size: 7.8pt !important;
+      line-height: 1.25 !important;
+      vertical-align: middle !important;
+    }
+    .taste-register-table th {
+      background: #f1f5f9 !important;
+      font-weight: 700 !important;
+      text-align: center !important;
+    }
+    /* Universal Horizontal Alignment for Taste Signatures (4 Columns in a Row) */
+    .taste-signatures-row {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: flex-end !important;
+      width: 100% !important;
+      margin-top: 18px !important;
+      padding-top: 8px !important;
+      border-top: 1pt solid #94a3b8 !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+    }
+    .taste-sign-col {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      text-align: center !important;
+      padding: 0 4px !important;
+    }
+    .taste-sign-col .sign-space {
+      height: 38px !important;
+    }
+    .taste-sign-col strong {
+      font-size: 8.8pt !important;
+      color: #0f172a !important;
+      display: block !important;
+      line-height: 1.25 !important;
+    }
+    .taste-sign-col span {
+      font-size: 7.8pt !important;
+      color: #475569 !important;
+      display: block !important;
+      line-height: 1.2 !important;
+    }
+
+    /* =========================================================================
+       Stock Management (धान्य व किराणा शिल्लक साठा, आवक व खराब धान्य) Styling
+       ========================================================================= */
+    .stock-print-doc {
+      width: 100% !important;
+      max-width: 277mm !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+    }
+    .stock-print-header {
+      text-align: center !important;
+      margin-bottom: 6px !important;
+      padding-bottom: 4px !important;
+      border-bottom: 1.2pt solid #1e293b !important;
+    }
+    .stock-print-gov {
+      font-size: 8.5pt !important;
+      color: #475569 !important;
+      font-weight: 600 !important;
+      margin: 0 0 2px 0 !important;
+    }
+    .stock-print-title {
+      font-size: 13pt !important;
+      font-weight: 800 !important;
+      color: #1e3a8a !important;
+      margin: 2px 0 4px 0 !important;
+      line-height: 1.2 !important;
+    }
+    .stock-print-meta {
+      font-size: 8.5pt !important;
+      color: #1e293b !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      gap: 6px 14px !important;
+      margin: 3px 0 !important;
+      font-weight: 600 !important;
+    }
+    .stock-print-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin: 4px 0 !important;
+    }
+    .stock-print-table th, .stock-print-table td {
+      border: 0.65pt solid #334155 !important;
+      padding: 3px 4px !important;
+      font-size: 8pt !important;
+      line-height: 1.25 !important;
+      vertical-align: middle !important;
+    }
+    .stock-print-table th {
+      background: #f1f5f9 !important;
+      font-weight: 800 !important;
+      text-align: center !important;
+    }
+    .stock-item-subtable {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      margin: 0 !important;
+    }
+    .stock-item-subtable th, .stock-item-subtable td {
+      border: 0.5pt solid #cbd5e1 !important;
+      padding: 2px 4px !important;
+      font-size: 7.5pt !important;
+    }
+    .stock-print-summary {
+      margin-top: 8px !important;
+      padding: 6px 10px !important;
+      border: 1pt solid #475569 !important;
+      font-size: 8.2pt !important;
+      line-height: 1.4 !important;
+      background: #f8fafc !important;
+      border-radius: 3px !important;
+    }
+    /* Universal Horizontal Alignment for Stock Signatures (3 or 4 Columns across the page) */
+    .stock-print-signatures {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: space-between !important;
+      align-items: flex-end !important;
+      width: 100% !important;
+      margin-top: 20px !important;
+      padding: 10px 15px 0 15px !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      flex-wrap: nowrap !important;
+      gap: 15px !important;
+      box-sizing: border-box !important;
+    }
+    .stock-print-sig-col {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      text-align: center !important;
+      font-size: 8.8pt !important;
+      font-weight: 700 !important;
+    }
+    .stock-print-sig-col .sig-space {
+      height: 48px !important;
+    }
+    .stock-print-sig-col .sig-line {
+      border-top: 1.2pt dotted #64748b !important;
+      margin: 4px 15px 6px 15px !important;
+    }
   </style>
 </head>
 <body class="print-${orientation}">
@@ -11615,6 +11779,8 @@ const app = {
   printStockReceipts() {
     const filter = this.stockViewFilter || this.activeSection || 'primary';
     const cleanUdise = (this.data && this.data.settings && this.data.settings.udise) || this.getActiveUdise() || '27240304501';
+    const today = new Date().toISOString().substring(0, 10);
+    const todayFormatted = today.split('-').reverse().join('/');
     const s = this.data.settings || {};
     const schoolName = s.schoolName || 'शाळा';
     const centre = s.centre || '';
@@ -11750,7 +11916,7 @@ const app = {
     const isEmbedded = (window.self !== window.top);
     if (isMobile || isEmbedded) {
       this.openMobilePrintWindow({
-        title: `वर्तमान_साठा_नोंदवही_${todayFormatted.replace(/\//g, '-')}`,
+        title: `आवक_धान्य_पावती_नोंदवही_${cleanUdise}_${mName}_${yrS}`,
         reportType: 'stock',
         orientation: 'landscape',
         paperSize: 'A4',
@@ -11773,6 +11939,8 @@ const app = {
   printDamagedStock() {
     const filter = this.stockViewFilter || this.activeSection || 'primary';
     const cleanUdise = (this.data && this.data.settings && this.data.settings.udise) || this.getActiveUdise() || '27240304501';
+    const today = new Date().toISOString().substring(0, 10);
+    const todayFormatted = today.split('-').reverse().join('/');
     const s = this.data.settings || {};
     const schoolName = s.schoolName || 'शाळा';
     const centre = s.centre || '';
@@ -11918,7 +12086,7 @@ const app = {
     const isEmbedded = (window.self !== window.top);
     if (isMobile || isEmbedded) {
       this.openMobilePrintWindow({
-        title: `वर्तमान_साठा_नोंदवही_${todayFormatted.replace(/\//g, '-')}`,
+        title: `खराब_धान्य_नोंदवही_${cleanUdise}_${mName}_${yrS}`,
         reportType: 'stock',
         orientation: 'landscape',
         paperSize: 'A4',
@@ -14078,65 +14246,45 @@ const app = {
     if (sCentre && sCentre.value.trim()) this.data.settings.centre = sCentre.value.trim();
     if (sTaluka && sTaluka.value.trim()) this.data.settings.taluka = sTaluka.value.trim();
     if (sDist && sDist.value.trim()) this.data.settings.district = sDist.value.trim();
-    const schLevel = this.data.settings.schoolLevel || 'both';
-
     if (sPatPrimary && sPatPrimary.value.trim()) {
       const val = parseInt(sPatPrimary.value) || 0;
-      if (val > 0) this.data.settings.patPrimary = val;
+      if (val > 0) {
+        this.data.settings.patPrimary = val;
+        if (this.activeSection === 'primary') this.data.settings.pat = val;
+      }
     }
     if (sPatUpper && sPatUpper.value.trim()) {
       const val = parseInt(sPatUpper.value) || 0;
-      if (val > 0) this.data.settings.patUpper = val;
+      if (val > 0) {
+        this.data.settings.patUpper = val;
+        if (this.activeSection === 'upper') this.data.settings.pat = val;
+      }
     }
     if (sPat && !sPatPrimary && sPat.value.trim()) {
       const val = parseInt(sPat.value) || 0;
       if (val > 0) this.data.settings.pat = val;
     }
-
-    if (schLevel === 'primary') {
-      const p = parseInt(this.data.settings.patPrimary) || parseInt(this.data.settings.pat) || 0;
-      if (p > 0) this.data.settings.pat = p;
-      this.data.settings.patUpper = 0;
-    } else if (schLevel === 'upper') {
-      const u = parseInt(this.data.settings.patUpper) || parseInt(this.data.settings.pat) || 0;
-      if (u > 0) this.data.settings.pat = u;
-      this.data.settings.patPrimary = 0;
-    } else {
-      const p = parseInt(this.data.settings.patPrimary) || 0;
-      const u = parseInt(this.data.settings.patUpper) || 0;
-      this.data.settings.pat = (this.activeSection === 'upper') ? (u || p) : (p || u);
-    }
-
     if (sHead && sHead.value.trim()) this.data.settings.headmaster = sHead.value.trim();
     if (sPres && sPres.value.trim()) this.data.settings.president = sPres.value.trim();
     if (sAsst && sAsst.value.trim()) this.data.settings.assistantTeacher = sAsst.value.trim();
     if (sCook && sCook.value.trim()) this.data.settings.cookName = sCook.value.trim();
-
     if (sFuelPrimary && sFuelPrimary.value.trim()) {
       const val = parseFloat(sFuelPrimary.value);
-      if (!isNaN(val) && val > 0) this.data.settings.fuelRatePrimary = val;
+      if (!isNaN(val) && val > 0) {
+        this.data.settings.fuelRatePrimary = val;
+        if (this.activeSection === 'primary') this.data.settings.fuelRate = val;
+      }
     }
     if (sFuelUpper && sFuelUpper.value.trim()) {
       const val = parseFloat(sFuelUpper.value);
-      if (!isNaN(val) && val > 0) this.data.settings.fuelRateUpper = val;
+      if (!isNaN(val) && val > 0) {
+        this.data.settings.fuelRateUpper = val;
+        if (this.activeSection === 'upper') this.data.settings.fuelRate = val;
+      }
     }
     if (sFuel && !sFuelPrimary && sFuel.value.trim()) {
       const val = parseFloat(sFuel.value);
       if (!isNaN(val) && val > 0) this.data.settings.fuelRate = val;
-    }
-
-    if (schLevel === 'primary') {
-      const fp = parseFloat(this.data.settings.fuelRatePrimary) || parseFloat(this.data.settings.fuelRate) || 0;
-      if (fp > 0) this.data.settings.fuelRate = fp;
-      this.data.settings.fuelRateUpper = 0;
-    } else if (schLevel === 'upper') {
-      const fu = parseFloat(this.data.settings.fuelRateUpper) || parseFloat(this.data.settings.fuelRate) || 0;
-      if (fu > 0) this.data.settings.fuelRate = fu;
-      this.data.settings.fuelRatePrimary = 0;
-    } else {
-      const fp = parseFloat(this.data.settings.fuelRatePrimary) || 0;
-      const fu = parseFloat(this.data.settings.fuelRateUpper) || 0;
-      this.data.settings.fuelRate = (this.activeSection === 'upper') ? (fu || fp) : (fp || fu);
     }
     if (sCookH && sCookH.value.trim()) {
       const val = parseInt(sCookH.value);
