@@ -678,6 +678,10 @@
 
         <!-- Mobile Header Quick Tools (Visible only on mobile <= 768px) -->
         <div class="mobile-header-tools no-print" id="pmMobileHeaderTools">
+          <button type="button" class="btn btn-sm btn-danger mobile-logout-btn" onclick="app.logoutSchool()" title="शाळा लॉगआउट करा" style="background: #dc2626; color: #fff; border: 1px solid #b91c1c; font-weight: 700; border-radius: 8px; padding: 4px 9px; display: inline-flex; align-items: center; gap: 4px; font-size: 0.8rem; box-shadow: 0 2px 6px rgba(220,38,38,0.35);">
+            <span>🚪</span>
+            <span>लॉगआउट</span>
+          </button>
           <button type="button" class="mobile-cloud-btn" onclick="app.handleCloudStatusClick()" title="क्लाऊड सिंक स्थिती" style="width:38px; height:38px; border-radius:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
             <span>☁️</span>
           </button>
@@ -738,6 +742,10 @@
       <!-- Main Navigation Tabs -->
       <nav class="main-nav">
         <div class="nav-container">
+          <button class="nav-tab" data-tab="dashboard" onclick="app.switchTab('dashboard')">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">डॅशबोर्ड</span>
+          </button>
           <button class="nav-tab active" data-tab="daily" onclick="app.switchTab('daily')">
             <span class="tab-icon">📝</span>
             <span class="tab-label">दैनिक नोंद</span>
@@ -784,10 +792,143 @@
 
     <!-- Main Content Area -->
     <main class="app-main">
+
+      <!-- TAB 0: DASHBOARD / MOBILE CARD VIEW (मुख्य डॅशबोर्ड कार्ड व्ह्यू) -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="container py-2">
+          
+          <!-- Live School Info & Attendance Hero Card -->
+          <div class="mobile-dashboard-hero shadow-sm">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="badge" style="background: rgba(255,255,255,0.25); color: #fff; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">
+                🏫 <span id="dashSchoolLevel">प्राथमिक शाळा</span>
+              </span>
+              <span class="badge" style="background: #f59e0b; color: #000; font-weight: 800; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;">
+                📅 <span id="dashDateText">आज</span>
+              </span>
+            </div>
+            <h2 class="dash-school-title" id="dashSchoolName">शाळेचे नाव</h2>
+            <p class="dash-school-sub mb-3" id="dashSchoolSub">UDISE: -- | केंद्र: --</p>
+
+            <!-- Quick Live Stats -->
+            <div class="mobile-dashboard-stats-row">
+              <div class="dash-stat-item">
+                <span class="dash-stat-label">एकूण पट</span>
+                <span class="dash-stat-value" id="dashStatPat">0</span>
+              </div>
+              <div class="dash-stat-item">
+                <span class="dash-stat-label">आजची हजेरी</span>
+                <span class="dash-stat-value" id="dashStatAttendance" style="color: #4ade80;">0</span>
+              </div>
+              <div class="dash-stat-item">
+                <span class="dash-stat-label">तांदूळ शिल्लक</span>
+                <span class="dash-stat-value" id="dashStatRice">0 kg</span>
+              </div>
+            </div>
+
+            <!-- Dual Entry Fast Button for 1-8 Schools -->
+            <div id="dashDualEntryBanner" class="dual-only mt-3 text-center" style="display: none;">
+              <button type="button" class="btn btn-warning w-100 fw-bold shadow-sm" onclick="app.openDualEntryModal()" style="color: #1e3a8a; border-radius: 10px; padding: 9px 12px; font-size: 0.9rem;">
+                ⚡ १ ते ५ आणि ६ ते ८ एकाच वेळी एकत्र नोंदवा
+              </button>
+            </div>
+          </div>
+
+          <!-- Section Label -->
+          <div class="d-flex align-items-center justify-content-between mb-2 px-1">
+            <span class="fw-bold text-dark" style="font-size: 0.95rem;">📱 मुख्य मेनू निवडा</span>
+            <span class="text-muted" style="font-size: 0.75rem;">सर्व ८ विभाग</span>
+          </div>
+
+          <!-- 2-Column Responsive Card Grid -->
+          <div class="mobile-cards-grid">
+            
+            <!-- 1. Daily Entry -->
+            <div class="mobile-menu-card card-theme-blue" onclick="app.switchTab('daily')">
+              <span class="card-badge">मुख्य</span>
+              <div class="card-icon-wrapper">📝</div>
+              <h3 class="card-title">दैनिक नोंद</h3>
+              <p class="card-desc">आजची हजेरी व धान्य खर्च</p>
+            </div>
+
+            <!-- 2. Daily Register -->
+            <div class="mobile-menu-card card-theme-indigo" onclick="app.switchTab('register')">
+              <div class="card-icon-wrapper">📖</div>
+              <h3 class="card-title">दैनिक नोंदवही</h3>
+              <p class="card-desc">महिन्याची रोजची हजेरी पत्रक</p>
+            </div>
+
+            <!-- 3. Reports -->
+            <div class="mobile-menu-card card-theme-purple" onclick="app.switchTab('reports')">
+              <div class="card-icon-wrapper">📑</div>
+              <h3 class="card-title">सर्व अहवाल</h3>
+              <p class="card-desc">मासिक, प्रपत्र ब, वार्षिक ताळेबंद</p>
+            </div>
+
+            <!-- 4. Taste Register -->
+            <div class="mobile-menu-card card-theme-amber" onclick="app.switchTab('taste')">
+              <div class="card-icon-wrapper">👅</div>
+              <h3 class="card-title">चव नोंदवही</h3>
+              <p class="card-desc">अन्नाची चव व गुणवत्ता नोंद</p>
+            </div>
+
+            <!-- 5. Stock Management -->
+            <div class="mobile-menu-card card-theme-emerald" onclick="app.switchTab('stock')">
+              <div class="card-icon-wrapper">📦</div>
+              <h3 class="card-title">साठा व्यवस्थापन</h3>
+              <p class="card-desc">धान्य आवक व शिल्लक साठा</p>
+            </div>
+
+            <!-- 6. Bulk Entry -->
+            <div class="mobile-menu-card card-theme-rose" onclick="app.switchTab('bulk-entry')">
+              <span class="card-badge" style="background:#ffe4e6; color:#e11d48;">जलद</span>
+              <div class="card-icon-wrapper">⚡</div>
+              <h3 class="card-title">मासिक जलद नोंद</h3>
+              <p class="card-desc">एकाच क्लिकवर संपूर्ण महिना</p>
+            </div>
+
+            <!-- 7. Settings -->
+            <div class="mobile-menu-card card-theme-slate" onclick="app.switchTab('settings')">
+              <div class="card-icon-wrapper">⚙️</div>
+              <h3 class="card-title">सेटिंग्ज व नियम</h3>
+              <p class="card-desc">पटसंख्या, मेनू, खर्च दर</p>
+            </div>
+
+            <!-- 8. Cloud Sync -->
+            <div class="mobile-menu-card card-theme-cyan" onclick="app.handleCloudStatusClick()">
+              <div class="card-icon-wrapper">☁️</div>
+              <h3 class="card-title">क्लाऊड बॅकअप</h3>
+              <p class="card-desc">Google Firebase सुरक्षित सिंक</p>
+            </div>
+
+          </div>
+
+          <!-- Bottom Full Width Logout Card -->
+          <div class="mobile-logout-card" onclick="app.logoutSchool()">
+            <span style="font-size: 1.3rem;">🚪</span>
+            <span class="mobile-logout-card-text">शाळा लॉगआउट करा (Logout)</span>
+          </div>
+
+          <!-- Creator Ribbon -->
+          <div class="text-center py-2 text-muted" style="font-size: 0.75rem;">
+            ⭐ निर्मिती : <strong>श्री गणेश विलास पष्टे</strong> (GVP Apps) ⭐
+          </div>
+
+        </div>
+      </section>
       
       <!-- TAB 1: DAILY ENTRY (दैनिक नोंद) -->
       <section id="tab-daily" class="tab-panel active">
         <div class="container">
+
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">📝 दैनिक नोंद</span>
+          </div>
 
           <!-- Daily Section Ribbon (Only visible for 1-8 Composite Schools) -->
           <div class="daily-section-ribbon mb-2 ribbon-theme-primary dual-only" id="dailySectionRibbon">
@@ -1135,6 +1276,16 @@
       <!-- TAB 2: DAILY REGISTER (दैनिक नोंदवही) -->
       <section id="tab-register" class="tab-panel">
         <div class="container-fluid">
+
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">📖 दैनिक नोंदवही</span>
+          </div>
+
           <div class="panel-header">
             <div class="panel-title-group">
               <h2 class="panel-title d-flex align-items-center gap-2">
@@ -1265,6 +1416,17 @@
       <!-- TAB: UNIFIED REPORTS HUB (सर्व अहवाल: मासिक, प्रपत्र ब, वार्षिक) -->
       <section id="tab-reports" class="tab-panel">
         
+        <!-- Mobile Back to Dashboard Banner -->
+        <div class="container-fluid no-print d-md-none pt-2 mb-2">
+          <div class="mobile-back-banner">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">📑 अहवाल केंद्र</span>
+          </div>
+        </div>
+
         <!-- Reports Sub-tab Navigation Pill Bar (Hidden during print) -->
         <div class="container-fluid no-print mb-3">
           <div class="reports-subtab-container">
@@ -2095,6 +2257,15 @@
       <section id="tab-taste" class="tab-panel">
         <div class="container">
           
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">👅 चव नोंदवही</span>
+          </div>
+
           <div class="panel-header no-print">
             <div class="panel-title-group">
               <h2 class="panel-title d-flex align-items-center gap-2">
@@ -2338,6 +2509,15 @@
       <section id="tab-stock" class="tab-panel">
         <div class="container">
           
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">📦 साठा व्यवस्थापन</span>
+          </div>
+
           <div class="panel-header">
             <div class="panel-title-group">
               <h2 class="panel-title d-flex align-items-center gap-2">
@@ -2508,6 +2688,15 @@
       <section id="tab-io" class="tab-panel">
         <div class="container">
           
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">💾 बॅकअप / रिस्टोअर</span>
+          </div>
+
           <div class="panel-header">
             <div class="panel-title-group">
               <h2 class="panel-title">शाळा डेटा बॅकअप व रिस्टोअर (Data Backup & Restore)</h2>
@@ -2588,6 +2777,15 @@
       <section id="tab-bulk-entry" class="tab-panel">
         <div class="container-fluid">
           
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">⚡ मासिक जलद नोंद</span>
+          </div>
+
           <div class="panel-header no-print">
             <div class="panel-title-group">
               <h2 class="panel-title d-flex align-items-center gap-2">
@@ -2769,6 +2967,15 @@
       <section id="tab-settings" class="tab-panel">
         <div class="container">
           
+          <!-- Mobile Back to Dashboard Banner -->
+          <div class="mobile-back-banner no-print d-md-none mb-2">
+            <button type="button" class="btn-back-to-dash" onclick="app.switchTab('dashboard')">
+              <span>⬅️</span>
+              <span>मुख्य मेनू (डॅशबोर्ड)</span>
+            </button>
+            <span class="text-muted fw-bold" style="font-size: 0.8rem;">⚙️ शाळा सेटिंग्ज</span>
+          </div>
+
           <div class="panel-header">
             <div class="panel-title-group">
               <h2 class="panel-title">प्रणाली सेटिंग्ज व नियम (Admin & Settings)</h2>
