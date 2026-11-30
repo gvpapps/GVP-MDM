@@ -263,12 +263,9 @@ const app = {
     if (activeUdise && activeUdise.length === 11) {
       this.loadState(activeUdise);
       this.populateInitialSampleDataIfEmpty();
+      this.initCalcTableVisibility();
       this.refreshAllViews();
-      if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-        this.switchTab('dashboard');
-      } else {
-        this.renderCurrentTab();
-      }
+      this.renderCurrentTab();
       this.updateDailyEntryViewOnlyBanner();
     }
 
@@ -715,105 +712,36 @@ const app = {
   },
 
   /**
-   * Check if a UDISE belongs to the protected master schools list
-   */
-  isMasterSchool(udise) {
-    if (!udise) return false;
-    const clean = String(udise).trim();
-    const list = [
-      '27240304501', '27030110101', '27210903701', '27210910002',
-      '27240201501', '27240201502', '27240202103', '27240203501',
-      '27240203502', '27240203701', '27240203702', '27240206203',
-      '27240211301', '27240215801', '27240215802', '27240219101',
-      '27240219201'
-    ];
-    return list.includes(clean);
-  },
-
-  /**
-   * Get registered schools list from device storage with Auto-Recovery Safeguard
+   * Get registered schools list from device storage
    */
   getRegisteredSchools() {
-    const tombstones = this.getLocalTombstones() || {};
-    const masterSchools = [
-      { udise: "27240304501", schoolName: "रा.जि.प. प्राथमिक शाळा मेंगाळवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 9 },
-      { udise: "27030110101", schoolName: "जि. प. प्राथ. शाळा धानोरा", centre: "धानोरा", taluka: "धानोरा", district: "गडचिरोली", pat: 10 },
-      { udise: "27210903701", schoolName: "Z p school ojivale", centre: "म्हसा", taluka: "मुरबाड", district: "ठाणे", pat: 10 },
-      { udise: "27210910002", schoolName: "वीर हुतात्मा भाई कोतवाल विद्यालय म्हसा", centre: "म्हसा", taluka: "मुरबाड", district: "ठाणे", pat: 25 },
-      { udise: "27240201501", schoolName: "रा. जि. प शाळा, बलिवरे", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 12 },
-      { udise: "27240201502", schoolName: "रा जि प शाळा चिंचवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240202103", schoolName: "रायगड जिल्हा परिषद केंद्रशाळा बेकरे", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 15 },
-      { udise: "27240203501", schoolName: "रा.जि.प.उच्च प्राथमिक शाळा -चई", centre: "कशेळे", taluka: "कर्जत", district: "रायगड", pat: 20 },
-      { udise: "27240203502", schoolName: "रा जि प प्राथमिक शाळा कोतवालवाडी", centre: "कशेळे", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240203701", schoolName: "चेवणे", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240203702", schoolName: "रा.जि.प.शाळा - गोरेवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240206203", schoolName: "रायगड जिल्हा परिषद शाळा ठोंबरवाडी", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 12 },
-      { udise: "27240211301", schoolName: "रा.जि.प शाळा.पिंगळस", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240215801", schoolName: "रा जि प शाळा झुगरेवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240215802", schoolName: "रायगड जिल्हा परिषद शाळा ऐनाचीवाडी", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240219101", schoolName: "रा जि प शाळा भोमाळवाडी", centre: "कळंब", taluka: "कर्जत", district: "रायगड", pat: 10 },
-      { udise: "27240219201", schoolName: "रा जि प शाळा मोहपाडा", centre: "खांडस", taluka: "कर्जत", district: "रायगड", pat: 14 }
-    ];
-
-    const schoolMap = {};
-    // Seed master schools
-    masterSchools.forEach(s => {
-      if (!tombstones[s.udise]) {
-        schoolMap[s.udise] = Object.assign({}, s);
-      }
-    });
-
-    // Merge registered schools from localStorage
+    const tombstones = this.getLocalTombstones();
     try {
       const raw = localStorage.getItem(this.REGISTERED_SCHOOLS_KEY);
       if (raw !== null) {
         const list = JSON.parse(raw);
         if (Array.isArray(list)) {
-          list.forEach(s => {
-            if (s && s.udise && !tombstones[String(s.udise).trim()]) {
-              const u = String(s.udise).trim();
-              schoolMap[u] = Object.assign(schoolMap[u] || {}, s);
-            }
-          });
+          return list.filter(s => s && s.udise && !tombstones[String(s.udise).trim()]);
         }
       }
     } catch (e) {
       console.warn("Could not read registered schools:", e);
     }
-
-    // Auto-Recovery Scan: Discover any local school data keys in localStorage
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k) continue;
-        let u = null;
-        if (k.startsWith(this.AUTH_STORAGE_PREFIX)) {
-          u = k.replace(this.AUTH_STORAGE_PREFIX, '').trim();
-        } else if (k.startsWith('MDM_SCHOOL_DATA_')) {
-          u = k.replace('MDM_SCHOOL_DATA_', '').trim();
-        } else if (k.startsWith(this.LICENSE_STORAGE_PREFIX)) {
-          u = k.replace(this.LICENSE_STORAGE_PREFIX, '').trim();
-        }
-        if (u && /^\d{11}$/.test(u) && !tombstones[u] && !schoolMap[u]) {
-          const auth = this.getSchoolAuth(u);
-          schoolMap[u] = {
-            udise: u,
-            schoolName: (auth && auth.schoolName) ? auth.schoolName : `शाळा (${u})`,
-            centre: (auth && auth.centre) || 'खांडस',
-            taluka: (auth && auth.taluka) || 'कर्जत',
-            district: (auth && auth.district) || 'रायगड',
-            pat: (auth && auth.pat) || 10,
-            lastActive: new Date().toISOString()
-          };
-        }
+    const defaultList = [
+      {
+        udise: "27240304501",
+        schoolName: (this.data && this.data.settings && this.data.settings.schoolName) || "रा.जि.प. प्राथमिक शाळा मेंगाळवाडी",
+        centre: (this.data && this.data.settings && this.data.settings.centre) || "खांडस",
+        taluka: (this.data && this.data.settings && this.data.settings.taluka) || "कर्जत",
+        district: (this.data && this.data.settings && this.data.settings.district) || "रायगड",
+        pat: (this.data && this.data.settings && this.data.settings.pat) || 9,
+        lastActive: new Date().toISOString()
       }
-    } catch(e) {}
-
-    const finalList = Object.values(schoolMap);
+    ].filter(s => !tombstones[s.udise]);
     try {
-      localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(finalList));
+      localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(defaultList));
     } catch (e) {}
-    return finalList;
+    return defaultList;
   },
 
   /**
@@ -1468,55 +1396,18 @@ const app = {
       const raw = localStorage.getItem(this.AUTH_STORAGE_PREFIX + cleanUdise);
       if (raw) return JSON.parse(raw);
     } catch(e) {}
-
-    const masterSchools = {
-      '27240304501': { schoolName: 'रा.जि.प. प्राथमिक शाळा मेंगाळवाडी', schoolLevel: 'both' },
-      '27030110101': { schoolName: 'जि. प. प्राथ. शाळा धानोरा', schoolLevel: 'primary' },
-      '27210903701': { schoolName: 'Z p school ojivale', schoolLevel: 'primary' },
-      '27210910002': { schoolName: 'वीर हुतात्मा भाई कोतवाल विद्यालय म्हसा', schoolLevel: 'both' },
-      '27240201501': { schoolName: 'रा. जि. प शाळा, बलिवरे', schoolLevel: 'both' },
-      '27240201502': { schoolName: 'रा जि प शाळा चिंचवाडी', schoolLevel: 'primary' },
-      '27240202103': { schoolName: 'रायगड जिल्हा परिषद केंद्रशाळा बेकरे', schoolLevel: 'both' },
-      '27240203501': { schoolName: 'रा.जि.प.उच्च प्राथमिक शाळा -चई', schoolLevel: 'upper' },
-      '27240203502': { schoolName: 'रा जि प प्राथमिक शाळा कोतवालवाडी', schoolLevel: 'primary' },
-      '27240203701': { schoolName: 'चेवणे', schoolLevel: 'primary' },
-      '27240203702': { schoolName: 'रा.जि.प.शाळा - गोरेवाडी', schoolLevel: 'primary' },
-      '27240206203': { schoolName: 'रायगड जिल्हा परिषद शाळा ठोंबरवाडी', schoolLevel: 'both' },
-      '27240211301': { schoolName: 'रा.जि.प शाळा.पिंगळस', schoolLevel: 'primary' },
-      '27240215801': { schoolName: 'रा जि प शाळा झुगरेवाडी', schoolLevel: 'primary' },
-      '27240215802': { schoolName: 'रायगड जिल्हा परिषद शाळा ऐनाचीवाडी', schoolLevel: 'primary' },
-      '27240219101': { schoolName: 'रा जि प शाळा भोमाळवाडी', schoolLevel: 'primary' },
-      '27240219201': { schoolName: 'रा जि प शाळा मोहपाडा', schoolLevel: 'upper' }
-    };
-
-    if (masterSchools[cleanUdise]) {
-      const sch = masterSchools[cleanUdise];
+    // Seed Mengalwadi default if needed
+    if (cleanUdise === '27240304501') {
       const def = {
-        udise: cleanUdise,
+        udise: '27240304501',
         passwordHash: this.sha256('1234'),
-        schoolLevel: sch.schoolLevel || 'both',
-        schoolName: sch.schoolName || `शाळा (${cleanUdise})`,
+        schoolLevel: 'both',
+        schoolName: 'रा.जि.प. प्राथमिक शाळा मेंगाळवाडी',
         registeredAt: Date.now()
       };
       this.saveSchoolAuth(cleanUdise, def);
       return def;
     }
-
-    // Check if school exists in registered list
-    const regList = (typeof this.getRegisteredSchools === 'function') ? this.getRegisteredSchools() : [];
-    const regSch = regList.find(s => s && s.udise === cleanUdise);
-    if (regSch) {
-      const def = {
-        udise: cleanUdise,
-        passwordHash: this.sha256('1234'),
-        schoolLevel: regSch.schoolLevel || 'both',
-        schoolName: regSch.schoolName || `शाळा (${cleanUdise})`,
-        registeredAt: Date.now()
-      };
-      this.saveSchoolAuth(cleanUdise, def);
-      return def;
-    }
-
     return null;
   },
 
@@ -2333,7 +2224,7 @@ const app = {
     }
 
     // 1. Authoritative Cloud Verification (cross-device sync & deletion check)
-    let auth = this.getSchoolAuth(udise);
+    let auth = null;
     let isDeletedOnCloud = false;
 
     if (typeof cloudSync !== 'undefined' && cloudSync.getEffectiveFirebaseUrl()) {
@@ -2344,13 +2235,18 @@ const app = {
       }
       try {
         const cloudCheck = await cloudSync.checkSchoolExists(udise);
-        if (cloudCheck && cloudCheck.isTombstoned === true) {
-          const isMaster = this.isMasterSchool(udise);
-          if (!isMaster) {
-            isDeletedOnCloud = true;
-            auth = null;
-          }
-        } else if (cloudCheck && cloudCheck.exists) {
+        if (cloudCheck && !cloudCheck.exists) {
+          isDeletedOnCloud = true;
+          // School does NOT exist on cloud (it was deleted by admin or never registered)!
+          // Purge stale local auth/data so old login is blocked!
+          localStorage.removeItem(this.getSchoolStorageKey(udise));
+          localStorage.removeItem(this.getSchoolBackupKey(udise));
+          localStorage.removeItem(this.AUTH_STORAGE_PREFIX + udise);
+          localStorage.removeItem(this.LICENSE_STORAGE_PREFIX + udise);
+          localStorage.removeItem('MDM_SAFE_BACKUP_' + udise);
+          const list = this.getRegisteredSchools().filter(s => s.udise !== udise);
+          localStorage.setItem(this.REGISTERED_SCHOOLS_KEY, JSON.stringify(list));
+        } else {
           // School is alive on cloud! Clear any stale tombstone and fetch authoritative cloud auth
           this.removeLocalTombstone(udise);
           const remoteAuth = await cloudSync.pullAuthFromCloud(udise);
@@ -2360,11 +2256,11 @@ const app = {
           }
         }
       } catch(e) {
-        console.warn("Cloud auth check notice:", e);
+        console.warn("Cloud auth check error:", e);
       }
     }
 
-    // 2. Fallback to local auth
+    // 2. Fallback to local auth ONLY if not confirmed deleted on cloud
     if (!auth && !isDeletedOnCloud) {
       auth = this.getSchoolAuth(udise);
     }
@@ -2447,11 +2343,7 @@ const app = {
     this.showToast(`🎉 शाळा '${this.data.settings.schoolName}' यशस्वीरीत्या लॉगिन झाली!`, 'success');
     this.checkAccessControl();
     this.refreshAllViews();
-    if (typeof window !== 'undefined' && window.innerWidth <= 768) {
-      this.switchTab('dashboard');
-    } else {
-      this.renderCurrentTab();
-    }
+    this.renderCurrentTab();
     this.updateDailyEntryViewOnlyBanner();
     return true;
   },
@@ -5209,9 +5101,6 @@ const app = {
     if (tabId === 'daily') {
       this.updateDailyEntryViewOnlyBanner();
     }
-    if (typeof window !== 'undefined') {
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e) {}
-    }
   },
 
   /**
@@ -5286,9 +5175,6 @@ const app = {
    */
   renderCurrentTab() {
     switch (this.currentTab) {
-      case 'dashboard':
-        this.renderDashboardCards();
-        break;
       case 'daily':
         this.onDateChanged();
         break;
@@ -5328,110 +5214,6 @@ const app = {
       case 'tests':
         testSuite.runAllTests();
         break;
-    }
-  },
-
-  /**
-   * Render dynamic stats on Mobile Dashboard Hero & Cards
-   */
-  renderDashboardCards() {
-    try {
-      const settings = (this.data && this.data.settings) || {};
-      const config = this.config || {};
-      
-      // 1. School name & basic info
-      const nameEl = document.getElementById('dashSchoolName');
-      if (nameEl) {
-        nameEl.textContent = settings.schoolName || config.schoolName || 'पीएम पोषण शाळा';
-      }
-      
-      const subEl = document.getElementById('dashSchoolSub');
-      if (subEl) {
-        const udise = this.getActiveUdise() || settings.udise || '--';
-        const center = settings.center || config.center || settings.taluka || '--';
-        subEl.textContent = `UDISE: ${udise} | केंद्र: ${center}`;
-      }
-
-      const levelEl = document.getElementById('dashSchoolLevel');
-      if (levelEl) {
-        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
-        if (mode === 'dual') {
-          levelEl.textContent = 'प्राथमिक व उच्च प्राथमिक (१ ते ८)';
-        } else if (mode === 'upper_primary') {
-          levelEl.textContent = 'उच्च प्राथमिक शाळा (६ ते ८)';
-        } else {
-          levelEl.textContent = 'प्राथमिक शाळा (१ ते ५)';
-        }
-      }
-
-      // 2. Date Text
-      const dateEl = document.getElementById('dashDateText');
-      if (dateEl) {
-        const today = this.getTodayDateStr();
-        const parts = today.split('-');
-        if (parts.length === 3) {
-          dateEl.textContent = `${parts[2]}/${parts[1]}/${parts[0]}`;
-        } else {
-          dateEl.textContent = today;
-        }
-      }
-
-      // 3. Total Pat
-      const patEl = document.getElementById('dashStatPat');
-      if (patEl) {
-        const pPat = parseInt(settings.totalStudentsPrimary) || 0;
-        const uPat = parseInt(settings.totalStudentsUpperPrimary) || 0;
-        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
-        if (mode === 'dual') {
-          patEl.textContent = `${pPat + uPat} (१-८)`;
-        } else if (mode === 'upper_primary') {
-          patEl.textContent = `${uPat}`;
-        } else {
-          patEl.textContent = `${pPat}`;
-        }
-      }
-
-      // 4. Today's Attendance
-      const attEl = document.getElementById('dashStatAttendance');
-      if (attEl) {
-        const today = this.getTodayDateStr();
-        const rec = Array.isArray(this.records) ? this.records.find(r => r.date === today) : null;
-        if (rec) {
-          if (rec.isHoliday) {
-            attEl.textContent = 'सुट्टी';
-            attEl.style.color = '#f59e0b';
-          } else {
-            const p = parseInt(rec.presentP) || 0;
-            const u = parseInt(rec.presentU) || 0;
-            attEl.textContent = `${p + u}`;
-            attEl.style.color = '#4ade80';
-          }
-        } else {
-          attEl.textContent = 'बाकी';
-          attEl.style.color = '#f87171';
-        }
-      }
-
-      // 5. Rice Balance
-      const riceEl = document.getElementById('dashStatRice');
-      if (riceEl) {
-        let riceClosing = 0;
-        if (typeof this.getClosingStockForCommodity === 'function') {
-          riceClosing = this.getClosingStockForCommodity('rice') || 0;
-        } else if (this.data && this.data.stock && this.data.stock.commodities && this.data.stock.commodities.rice) {
-          riceClosing = this.data.stock.commodities.rice.closingStock || 0;
-        }
-        riceEl.textContent = `${Number(riceClosing).toFixed(1)} kg`;
-      }
-
-      // 6. Dual entry banner toggle
-      const dualBanner = document.getElementById('dashDualEntryBanner');
-      if (dualBanner) {
-        const mode = this.getActiveSchoolLevelMode ? this.getActiveSchoolLevelMode() : (settings.schoolLevel || 'primary');
-        dualBanner.style.display = (mode === 'dual') ? 'block' : 'none';
-      }
-    } catch (e) {
-      console.warn('renderDashboardCards exception:', e);
     }
   },
 
