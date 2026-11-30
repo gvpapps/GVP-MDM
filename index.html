@@ -26,158 +26,7 @@
     }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=20261106_v8_mobile">
-
-  <style id="mobileCardDashboardStyles">
-    /* ==========================================================================
-       MOBILE MODERN APP BAR (Image 2 Design: clean 2-row layout)
-       ========================================================================== */
-    @media (max-width: 768px) {
-      .creator-ribbon {
-        display: none !important;
-      }
-      .app-header {
-        display: none !important;
-      }
-      .mobile-app-header-bar {
-        display: block !important;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .mobile-app-header-bar {
-        display: none !important;
-      }
-    }
-
-    /* ==========================================================================
-       BULLETPROOF MOBILE CARD DASHBOARD & ACTIONS (Always 2-Column Touch Grid)
-       ========================================================================== */
-    .mobile-cards-grid {
-      display: grid !important;
-      grid-template-columns: repeat(2, 1fr) !important;
-      gap: 12px !important;
-      width: 100% !important;
-      margin: 0 auto !important;
-      box-sizing: border-box !important;
-    }
-
-    @media (min-width: 769px) {
-      .mobile-cards-grid {
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 16px !important;
-      }
-    }
-
-    .mobile-menu-card {
-      background: #ffffff !important;
-      border: 1.5px solid #e2e8f0 !important;
-      border-radius: 18px !important;
-      padding: 13px 12px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: space-between !important;
-      cursor: pointer !important;
-      transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.18s ease !important;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
-      position: relative !important;
-      overflow: hidden !important;
-      min-height: 128px !important;
-      box-sizing: border-box !important;
-      text-align: left !important;
-    }
-
-    .mobile-menu-card:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.09) !important;
-    }
-
-    .mobile-menu-card:active {
-      transform: scale(0.96) !important;
-      background: #f8fafc !important;
-    }
-
-    .mobile-menu-card .card-icon-box {
-      width: 42px !important;
-      height: 42px !important;
-      min-width: 42px !important;
-      min-height: 42px !important;
-      border-radius: 12px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-size: 1.3rem !important;
-      margin-bottom: 8px !important;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12) !important;
-      flex-shrink: 0 !important;
-    }
-
-    .mobile-menu-card .card-title {
-      font-size: 0.95rem !important;
-      font-weight: 800 !important;
-      color: #1e293b !important;
-      margin: 0 0 3px 0 !important;
-      line-height: 1.25 !important;
-    }
-
-    .mobile-menu-card .card-desc {
-      font-size: 0.72rem !important;
-      color: #64748b !important;
-      margin: 0 !important;
-      line-height: 1.3 !important;
-    }
-
-    .mobile-menu-card .card-action-bar {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      margin-top: 8px !important;
-      padding-top: 6px !important;
-      border-top: 1px solid #f1f5f9 !important;
-      font-size: 0.75rem !important;
-      font-weight: 800 !important;
-    }
-
-    /* Card Themes */
-    .card-theme-blue { border-color: #bfdbfe !important; background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%) !important; }
-    .card-theme-blue .card-action-bar { color: #2563eb !important; }
-
-    .card-theme-purple { border-color: #e9d5ff !important; background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%) !important; }
-    .card-theme-purple .card-action-bar { color: #7c3aed !important; }
-
-    .card-theme-emerald { border-color: #a7f3d0 !important; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%) !important; }
-    .card-theme-emerald .card-action-bar { color: #059669 !important; }
-
-    .card-theme-rose { border-color: #fecdd3 !important; background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%) !important; }
-    .card-theme-rose .card-action-bar { color: #e11d48 !important; }
-
-    .card-theme-amber { border-color: #fde68a !important; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%) !important; }
-    .card-theme-amber .card-action-bar { color: #d97706 !important; }
-
-    .card-theme-cyan { border-color: #a5f3fc !important; background: linear-gradient(180deg, #ffffff 0%, #ecfeff 100%) !important; }
-    .card-theme-cyan .card-action-bar { color: #0891b2 !important; }
-
-    .card-theme-indigo { border-color: #c7d2fe !important; background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%) !important; }
-    .card-theme-indigo .card-action-bar { color: #4f46e5 !important; }
-
-    .card-theme-slate { border-color: #cbd5e1 !important; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important; }
-    .card-theme-slate .card-action-bar { color: #475569 !important; }
-
-    /* Strict School Level Isolation */
-    body.level-mode-primary .upper-only,
-    body.level-mode-primary .dual-only {
-      display: none !important;
-    }
-    body.level-mode-upper .primary-only,
-    body.level-mode-upper .dual-only {
-      display: none !important;
-    }
-    body.level-mode-primary .section-switcher-control,
-    body.level-mode-upper .section-switcher-control,
-    body.level-mode-both #headerSchoolLevelBadge {
-      display: none !important;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css?v=20261102_v4">
 </head>
 <body>
 
@@ -186,7 +35,7 @@
     <div class="auth-card" style="max-width: 540px;">
       <div class="auth-header text-center">
         <div class="auth-icon-circle" style="background: transparent; box-shadow: none; width: auto; height: auto; margin-bottom: 8px;">
-          <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'20\' fill=\'%232563eb\'/><text x=\'50\' y=\'56\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'30\' fill=\'%23ffffff\' text-anchor=\'middle\'>GVP</text><text x=\'50\' y=\'78\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'14\' fill=\'%23fbbf24\' text-anchor=\'middle\'>MDM</text></svg>';" style="width: 74px; height: 74px; object-fit: contain; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); background: #ffffff; padding: 4px; border: 2px solid #3b82f6;">
+          <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" style="width: 74px; height: 74px; object-fit: contain; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.18); background: #ffffff; padding: 4px; border: 2px solid #3b82f6;">
         </div>
         <h2 class="auth-title">शालेय पोषण आहार (PM POSHAN)</h2>
         <p class="auth-subtitle mb-2">GVP Apps • शाळा थेट पोर्टल व सुरक्षित लॉगिन</p>
@@ -801,21 +650,7 @@
 
 
   <div id="app" class="app-wrapper">
-    <!-- Master Admin Return Banner (Visible only when logged in as Master Admin) -->
-    <div id="adminReturnBanner" class="no-print" style="display: none; background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%); color: #ffffff; padding: 7px 14px; font-size: 0.82rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 999; border-bottom: 1.5px solid #fef3c7;">
-      <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <div style="display: flex; align-items: center; gap: 6px; overflow: hidden;">
-          <span style="font-size: 1.1rem;">👑</span>
-          <span style="font-weight: 800; letter-spacing: 0.3px;">मास्टर ॲडमिन मोड:</span>
-          <span id="adminBannerSchoolName" style="color: #fef08a; font-weight: 700; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;"></span>
-        </div>
-        <button type="button" onclick="app.returnToAdminPanel()" style="background: #ffffff; color: #78350f; border: none; padding: 4px 13px; border-radius: 20px; font-weight: 800; font-size: 0.76rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.15); flex-shrink: 0;">
-          <span>← ॲडमिन पॅनेलवर जा</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Permanent Creator Golden Ribbon (Desktop Only) -->
+    <!-- Permanent Creator Golden Ribbon (कायमस्वरूपी अ‍ॅप निर्मिती श्रेय) -->
     <div class="creator-ribbon no-print">
       <div class="creator-ribbon-content">
         <span class="ribbon-star">⭐</span>
@@ -825,59 +660,12 @@
       </div>
     </div>
 
-    <!-- 📱 NEW CLEAN MOBILE TOP APP BAR (Exact match to Image 2, visible on mobile <= 768px) -->
-    <div class="mobile-app-header-bar d-md-none no-print" style="background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 50%, #172554 100%); padding: 12px 14px 10px 14px; color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
-      <!-- Top Row: School Info & Action Button -->
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <!-- Left: 🍲 Icon + School Name + UDISE -->
-        <div style="display: flex; align-items: center; gap: 10px; overflow: hidden; flex: 1;">
-          <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; font-size: 1.35rem; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.2); flex-shrink: 0;">
-            🍲
-          </div>
-          <div style="overflow: hidden; display: flex; flex-direction: column; justify-content: center;">
-            <h2 id="mobileSchoolNameDisplay" style="font-size: 0.96rem; font-weight: 800; color: #ffffff; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px;">
-              शाळा थेट पोर्टल
-            </h2>
-            <span id="mobileUdiseDisplay" style="font-size: 0.72rem; color: #bfdbfe; font-family: monospace; font-weight: 600; margin-top: 2px; letter-spacing: 0.3px;">
-              UDISE:
-            </span>
-          </div>
-        </div>
-
-        <!-- Right: Action Button (Red Logout or Gold Admin) + Menu Drawer -->
-        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-          <button type="button" id="mobileHeaderActionBtn" onclick="app.logoutSchool()" title="शाळा सुरक्षितपणे लॉगआउट करा" style="background: #ef4444; color: #ffffff; border: none; padding: 6px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35); cursor: pointer; transition: all 0.2s ease;">
-            <span id="mobileHeaderActionIcon">🚪</span>
-            <span id="mobileHeaderActionLabel">लॉगआउट</span>
-          </button>
-          <button type="button" onclick="app.openMobileMoreDrawer()" title="सर्व मेनू आणि साधने" aria-label="Open Navigation Drawer" style="width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; cursor: pointer;">
-            <span>☰</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Bottom Row inside Header: Status Badges -->
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.75rem;">
-        <!-- Left: Cloud Sync Status Pill -->
-        <div id="mobileHeaderCloudPill" onclick="app.handleCloudStatusClick()" style="background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.35); color: #a7f3d0; padding: 3px 10px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-          <span style="width: 7px; height: 7px; border-radius: 50%; background: #34d399; display: inline-block; box-shadow: 0 0 6px #34d399;"></span>
-          <span id="mobileHeaderCloudText">Google Cloud सिंक चालू</span>
-        </div>
-
-        <!-- Right: School Level Pill -->
-        <div id="mobileHeaderLevelBadge" style="background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(251, 191, 36, 0.35); color: #fde68a; padding: 3px 10px; border-radius: 12px; font-weight: 800; display: inline-flex; align-items: center; gap: 5px;">
-          <span id="mobileHeaderLevelIcon">🎒</span>
-          <span id="mobileHeaderLevelText">इ. १ ते ५</span>
-        </div>
-      </div>
-    </div>
-
     <!-- Top Header -->
     <header class="app-header no-print">
       <div class="header-container">
         <div class="brand-section">
           <div class="logo-badge" style="background: transparent; border: none; padding: 0; display: flex; align-items: center;">
-            <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'20\' fill=\'%232563eb\'/><text x=\'50\' y=\'56\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'30\' fill=\'%23ffffff\' text-anchor=\'middle\'>GVP</text><text x=\'50\' y=\'78\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'14\' fill=\'%23fbbf24\' text-anchor=\'middle\'>MDM</text></svg>';" class="app-brand-logo" title="GVP Apps - Smart Solutions for Schools">
+            <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" class="app-brand-logo" title="GVP Apps - Smart Solutions for Schools">
           </div>
           <div class="brand-details">
             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -890,15 +678,11 @@
 
         <!-- Mobile Header Quick Tools (Visible only on mobile <= 768px) -->
         <div class="mobile-header-tools no-print" id="pmMobileHeaderTools">
-          <button type="button" class="mobile-cloud-btn" onclick="app.handleCloudStatusClick()" title="क्लाऊड सिंक स्थिती" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
+          <button type="button" class="mobile-cloud-btn" onclick="app.handleCloudStatusClick()" title="क्लाऊड सिंक स्थिती" style="width:38px; height:38px; border-radius:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">
             <span>☁️</span>
           </button>
-          <button type="button" class="mobile-menu-btn" onclick="app.openMobileMoreDrawer()" title="सर्व मेनू आणि साधने" aria-label="Open Navigation Drawer" style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; cursor:pointer;">
+          <button type="button" class="mobile-menu-btn" onclick="app.openMobileMoreDrawer()" title="सर्व मेनू आणि साधने" aria-label="Open Navigation Drawer" style="width:38px; height:38px; border-radius:10px; background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.25); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:1.25rem; cursor:pointer;">
             <span>☰</span>
-          </button>
-          <button type="button" class="mobile-logout-btn" onclick="app.logoutSchool()" title="शाळा सुरक्षितपणे लॉगआउट करा" style="height:36px; padding: 0 10px; border-radius:10px; background:rgba(239, 68, 68, 0.25); border:1px solid rgba(239, 68, 68, 0.6); color:#fca5a5; display:inline-flex; align-items:center; gap:4px; font-size:0.78rem; font-weight:700; cursor:pointer;">
-            <span>🚪</span>
-            <span>लॉगआउट</span>
           </button>
         </div>
 
@@ -954,10 +738,6 @@
       <!-- Main Navigation Tabs -->
       <nav class="main-nav">
         <div class="nav-container">
-          <button class="nav-tab" data-tab="dashboard" onclick="app.switchTab('dashboard')">
-            <span class="tab-icon">🏠</span>
-            <span class="tab-label">डॅशबोर्ड</span>
-          </button>
           <button class="nav-tab active" data-tab="daily" onclick="app.switchTab('daily')">
             <span class="tab-icon">📝</span>
             <span class="tab-label">दैनिक नोंद</span>
@@ -1004,162 +784,10 @@
 
     <!-- Main Content Area -->
     <main class="app-main">
-
-      <!-- TAB 0: DASHBOARD / MOBILE CARD VIEW (मुख्य कार्ड डॅशबोर्ड) -->
-      <section id="tab-dashboard" class="tab-panel">
-        <div class="container py-2" style="max-width: 680px; margin: 0 auto; padding: 0 10px;">
-          
-          <!-- Today's Live Attendance & Menu Quick Card -->
-          <div class="card shadow-sm border-0 mb-3" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 1.5px solid #bfdbfe !important; border-radius: 18px; padding: 14px; box-shadow: 0 2px 8px rgba(37,99,235,0.08);">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="badge" style="background: #2563eb; color: #fff; font-size: 0.75rem; padding: 4px 9px; border-radius: 6px; font-weight: 700;">आजचा मेनू व हजेरी</span>
-              <span class="text-muted small fw-bold" id="dashTodayDate"></span>
-            </div>
-            <h4 class="fw-bold mb-1" id="dashTodayMenu" style="color: #1e3a8a; font-size: 1.15rem; margin: 4px 0 8px 0;">मूगडाळ खिचडी</h4>
-            <div class="d-flex align-items-center justify-content-between pt-2" style="border-top: 1px dashed #93c5fd; display: flex; align-items: center; justify-content: space-between;">
-              <span class="small text-muted" style="font-size: 0.82rem;">शाळेचा पट: <strong id="dashTotalPat" style="color: #1e3a8a; font-weight: 800;">लोड होत आहे...</strong></span>
-              <button type="button" class="btn btn-sm btn-primary px-3 fw-bold rounded-pill" onclick="app.switchTab('daily')" style="border-radius: 20px; font-size: 0.8rem; padding: 5px 14px; background: #2563eb; color: #fff; border: none; cursor: pointer;">
-                नोंद करा ✍️
-              </button>
-            </div>
-          </div>
-
-          <!-- 2-Column Responsive Card Grid Header -->
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding: 0 4px;">
-            <span style="font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b;">सर्व विभाग व मेनू (Card View)</span>
-            <span style="font-size: 0.72rem; font-weight: 700; color: #2563eb; background: #eff6ff; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 12px;">८ मुख्य विभाग</span>
-          </div>
-
-          <!-- 2-Column Touch Grid -->
-          <div class="mobile-cards-grid" style="display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; width: 100% !important; margin: 0 auto !important; box-sizing: border-box !important;">
-            
-            <!-- Card 1: दैनिक नोंद -->
-            <div class="mobile-menu-card card-theme-blue" onclick="app.switchTab('daily')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #f0f7ff 100%) !important; border: 1.5px solid #bfdbfe !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(37,99,235,0.2) !important; background: #2563eb !important; color: #fff !important; flex-shrink: 0 !important;">📝</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">दैनिक नोंद</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">आजची उपस्थिती व मेनू नोंदवा</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #dbeafe !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #2563eb !important;">
-                <span>उघडा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 2: दैनिक नोंदवही -->
-            <div class="mobile-menu-card card-theme-purple" onclick="app.switchTab('register')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%) !important; border: 1.5px solid #e9d5ff !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(124,58,237,0.2) !important; background: #7c3aed !important; color: #fff !important; flex-shrink: 0 !important;">📖</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">दैनिक नोंदवही</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">महिनावारी संपूर्ण नोंदवही तपासा</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #f3e8ff !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #7c3aed !important;">
-                <span>पहा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 3: अहवाल व प्रपत्र ब -->
-            <div class="mobile-menu-card card-theme-emerald" onclick="app.switchTab('reports')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%) !important; border: 1.5px solid #a7f3d0 !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(5,150,105,0.2) !important; background: #059669 !important; color: #fff !important; flex-shrink: 0 !important;">📑</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">अहवाल (Reports)</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">मासिक प्रपत्र ब, तांदूळ हिशोब प्रिंट</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #d1fae5 !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #059669 !important;">
-                <span>तयार करा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 4: चव नोंदवही -->
-            <div class="mobile-menu-card card-theme-rose" onclick="app.switchTab('taste')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #fff1f2 100%) !important; border: 1.5px solid #fecdd3 !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(225,29,72,0.2) !important; background: #e11d48 !important; color: #fff !important; flex-shrink: 0 !important;">👅</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">चव नोंदवही</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">माता समिती व शिक्षक चव शेरा</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #ffe4e6 !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #e11d48 !important;">
-                <span>नोंदवा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 5: साठा व्यवस्थापन -->
-            <div class="mobile-menu-card card-theme-amber" onclick="app.switchTab('stock')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%) !important; border: 1.5px solid #fde68a !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(217,119,6,0.2) !important; background: #d97706 !important; color: #fff !important; flex-shrink: 0 !important;">📦</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">साठा व्यवस्थापन</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">तांदूळ व धान्य शिल्लक हिशोब</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #fef3c7 !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #d97706 !important;">
-                <span>तपासा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 6: मासिक जलद नोंद -->
-            <div class="mobile-menu-card card-theme-cyan" onclick="app.switchTab('bulk-entry')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #ecfeff 100%) !important; border: 1.5px solid #a5f3fc !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(8,145,178,0.2) !important; background: #0891b2 !important; color: #fff !important; flex-shrink: 0 !important;">⚡</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">मासिक जलद नोंद</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">संपूर्ण महिन्याची उपस्थिती एकाच वेळी</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #cffafe !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #0891b2 !important;">
-                <span>जलद भरा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 7: डेटा बॅकअप -->
-            <div class="mobile-menu-card card-theme-indigo" onclick="app.switchTab('io')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%) !important; border: 1.5px solid #c7d2fe !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(79,70,229,0.2) !important; background: #4f46e5 !important; color: #fff !important; flex-shrink: 0 !important;">💾</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">बॅकअप / रिस्टोअर</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">Excel, JSON व Google Cloud सिंक</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #e0e7ff !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #4f46e5 !important;">
-                <span>सुरक्षित करा</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-            <!-- Card 8: शाळा सेटिंग्ज -->
-            <div class="mobile-menu-card card-theme-slate" onclick="app.switchTab('settings')" style="display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 128px !important; border-radius: 18px !important; padding: 13px 12px !important; background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important; border: 1.5px solid #cbd5e1 !important; box-shadow: 0 2px 6px rgba(0,0,0,0.05) !important; cursor: pointer !important; position: relative !important; overflow: hidden !important; box-sizing: border-box !important; text-align: left !important;">
-              <div>
-                <div class="card-icon-box" style="width: 42px !important; height: 42px !important; min-width: 42px !important; min-height: 42px !important; border-radius: 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; font-size: 1.3rem !important; margin-bottom: 8px !important; box-shadow: 0 3px 8px rgba(71,85,105,0.2) !important; background: #475569 !important; color: #fff !important; flex-shrink: 0 !important;">⚙️</div>
-                <h5 class="card-title" style="font-size: 0.95rem !important; font-weight: 800 !important; color: #1e293b !important; margin: 0 0 3px 0 !important; line-height: 1.25 !important;">सेटिंग्ज व नियम</h5>
-                <p class="card-desc" style="font-size: 0.72rem !important; color: #64748b !important; margin: 0 !important; line-height: 1.3 !important;">मुख्याध्यापक, दर व पटसंख्या</p>
-              </div>
-              <div class="card-action-bar" style="display: flex !important; align-items: center !important; justify-content: space-between !important; margin-top: 8px !important; padding-top: 6px !important; border-top: 1px solid #f1f5f9 !important; font-size: 0.75rem !important; font-weight: 800 !important; color: #475569 !important;">
-                <span>बदला</span>
-                <span>➔</span>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Prominent Bottom Mobile Logout Card -->
-          <div class="mt-4 pt-2" style="margin-top: 24px; padding-top: 10px;">
-            <button type="button" class="btn btn-outline-danger w-100 py-3 fw-bold rounded-4 shadow-sm d-flex align-items-center justify-content-center gap-2" onclick="app.logoutSchool()" style="border: 2px solid #ef4444 !important; border-radius: 16px !important; padding: 14px 10px !important; background: #fff5f5 !important; color: #dc2626 !important; font-size: 0.95rem !important; font-weight: 800 !important; width: 100% !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important; cursor: pointer !important;">
-              <span style="font-size: 1.35rem;">🚪</span>
-              <span>शाळा सुरक्षितपणे लॉगआउट करा (Logout)</span>
-            </button>
-            <p class="text-center text-muted small mt-2 mb-0" style="text-align: center; color: #94a3b8; font-size: 0.75rem; margin-top: 10px;">PM POSHAN दैनिक नोंद व अहवाल प्रणाली | GVP Apps</p>
-          </div>
-
-        </div>
-      </section>
-
+      
       <!-- TAB 1: DAILY ENTRY (दैनिक नोंद) -->
       <section id="tab-daily" class="tab-panel active">
         <div class="container">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
 
           <!-- Daily Section Ribbon (Only visible for 1-8 Composite Schools) -->
           <div class="daily-section-ribbon mb-2 ribbon-theme-primary dual-only" id="dailySectionRibbon">
@@ -1191,22 +819,12 @@
             </div>
           </div>
 
-          <!-- Stock Shortage Warning Alert: Compact single-line bar with expandable details -->
-          <div id="stockAlertBanner" class="alert alert-warning mb-2" style="display: none; border: 1.5px solid #fcd34d !important; background: #fffbeb !important; border-radius: 14px !important; padding: 8px 12px !important; box-shadow: 0 1px 4px rgba(245, 158, 11, 0.1) !important;">
-            <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px; flex: 1; overflow: hidden;">
-                <span style="font-size: 1.15rem; flex-shrink: 0;">⚠️</span>
-                <div style="overflow: hidden; line-height: 1.25;">
-                  <strong style="color: #92400e; font-size: 0.86rem; display: block;">उपलब्ध साठा अपुरा आहे!</strong>
-                  <span id="stockAlertSummary" style="font-size: 0.73rem; color: #b45309; font-weight: 600;">(काही धान्यांची कमतरता आहे)</span>
-                </div>
-              </div>
-              <button type="button" id="btnToggleStockShortage" onclick="app.toggleShortageDetails()" class="btn btn-sm" style="font-size: 0.72rem; padding: 4px 10px; border-radius: 8px; font-weight: 800; border: 1px solid #f59e0b; color: #92400e; background: #ffffff; white-space: nowrap; flex-shrink: 0; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
-                तपशील पहा ▼
-              </button>
-            </div>
-            <div id="stockAlertDetailsBox" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #fde68a; font-size: 0.75rem; color: #78350f; max-height: 110px; overflow-y: auto; line-height: 1.45;">
-              <div id="stockAlertDetails">कृपया प्राप्त धान्याची नोंद तपासा किंवा साठा अद्ययावत करा.</div>
+          <!-- Stock Alert Banner if any ingredient is short -->
+          <div id="stockAlertBanner" class="alert alert-warning mb-2" style="display: none;">
+            <div class="alert-icon">⚠️</div>
+            <div class="alert-content">
+              <strong>उपलब्ध साठा अपुरा आहे!</strong>
+              <span id="stockAlertDetails">कृपया प्राप्त धान्याची नोंद तपासा किंवा साठा अद्ययावत करा.</span>
             </div>
           </div>
 
@@ -1517,12 +1135,6 @@
       <!-- TAB 2: DAILY REGISTER (दैनिक नोंदवही) -->
       <section id="tab-register" class="tab-panel">
         <div class="container-fluid">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           <div class="panel-header">
             <div class="panel-title-group">
               <h2 class="panel-title d-flex align-items-center gap-2">
@@ -1652,12 +1264,6 @@
 
       <!-- TAB: UNIFIED REPORTS HUB (सर्व अहवाल: मासिक, प्रपत्र ब, वार्षिक) -->
       <section id="tab-reports" class="tab-panel">
-        <div class="mobile-back-banner no-print d-md-none mb-2 px-3 pt-2">
-          <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-            <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-            <span class="badge bg-primary text-white">८ मेनू</span>
-          </button>
-        </div>
         
         <!-- Reports Sub-tab Navigation Pill Bar (Hidden during print) -->
         <div class="container-fluid no-print mb-3">
@@ -2488,12 +2094,6 @@
       <!-- TAB: TASTE REGISTER (पोषण आहार चव नोंदवही) -->
       <section id="tab-taste" class="tab-panel">
         <div class="container">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           
           <div class="panel-header no-print">
             <div class="panel-title-group">
@@ -2737,12 +2337,6 @@
       <!-- TAB 5: STOCK MANAGEMENT (साठा व्यवस्थापन) -->
       <section id="tab-stock" class="tab-panel">
         <div class="container">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           
           <div class="panel-header">
             <div class="panel-title-group">
@@ -2913,12 +2507,6 @@
       <!-- TAB 6: DATA BACKUP & RESTORE (डेटा बॅकअप व रिस्टोअर) -->
       <section id="tab-io" class="tab-panel">
         <div class="container">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           
           <div class="panel-header">
             <div class="panel-title-group">
@@ -2999,12 +2587,6 @@
       <!-- TAB: MONTHLY BULK ENTRY (मासिक जलद नोंद - संपूर्ण महिना बॅक डेटा) -->
       <section id="tab-bulk-entry" class="tab-panel">
         <div class="container-fluid">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           
           <div class="panel-header no-print">
             <div class="panel-title-group">
@@ -3186,12 +2768,6 @@
       <!-- TAB 7: SETTINGS & RULES (सेटिंग्ज व नियम) -->
       <section id="tab-settings" class="tab-panel">
         <div class="container">
-          <div class="mobile-back-banner no-print d-md-none mb-2">
-            <button type="button" class="btn btn-sm btn-outline-primary w-100 d-flex align-items-center justify-content-between py-1.5 px-3 fw-bold rounded-pill" onclick="app.switchTab('dashboard')">
-              <span>← 🏠 मुख्य डॅशबोर्ड (कार्ड व्ह्यू)</span>
-              <span class="badge bg-primary text-white">८ मेनू</span>
-            </button>
-          </div>
           
           <div class="panel-header">
             <div class="panel-title-group">
@@ -3219,7 +2795,7 @@
               <div class="card-body">
                 <div class="d-flex align-items-center gap-3">
                   <div style="width: 64px; height: 64px; border-radius: 14px; background: #ffffff; display: flex; align-items: center; justify-content: center; border: 2.5px solid #3b82f6; flex-shrink: 0; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); overflow: hidden; padding: 2px;">
-                    <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'><rect width=\'100\' height=\'100\' rx=\'20\' fill=\'%232563eb\'/><text x=\'50\' y=\'56\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'30\' fill=\'%23ffffff\' text-anchor=\'middle\'>GVP</text><text x=\'50\' y=\'78\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'14\' fill=\'%23fbbf24\' text-anchor=\'middle\'>MDM</text></svg>';" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
+                    <img src="assets/gvp_logo.jpg" alt="GVP Apps Logo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 10px;">
                   </div>
                   <div>
                     <div class="d-flex align-items-center gap-2">
@@ -3569,10 +3145,6 @@
 
     <!-- Native Mobile App Bottom Navigation Bar -->
     <nav class="mobile-bottom-nav no-print" id="mobileBottomNav">
-      <button class="bottom-nav-item" data-tab="dashboard" onclick="app.switchTab('dashboard')">
-        <span class="bottom-nav-icon">🏠</span>
-        <span class="bottom-nav-label">डॅशबोर्ड</span>
-      </button>
       <button class="bottom-nav-item active" data-tab="daily" onclick="app.switchTab('daily')">
         <span class="bottom-nav-icon">📝</span>
         <span class="bottom-nav-label">दैनिक नोंद</span>
@@ -3581,13 +3153,19 @@
         <span class="bottom-nav-icon">📖</span>
         <span class="bottom-nav-label">नोंदवही</span>
       </button>
+      <button class="bottom-nav-item highlight" data-tab="daily" onclick="app.switchTab('daily'); setTimeout(() => { const i = document.getElementById('entryChildren'); if(i) { i.focus(); i.select(); } }, 150);">
+        <div class="icon-circle">
+          <span>+</span>
+        </div>
+        <span class="bottom-nav-label" style="margin-top: 3px;">हजेरी</span>
+      </button>
       <button class="bottom-nav-item" data-tab="reports" onclick="app.switchTab('reports')">
         <span class="bottom-nav-icon">📑</span>
         <span class="bottom-nav-label">अहवाल</span>
       </button>
-      <button class="bottom-nav-item" onclick="app.logoutSchool()" title="शाळा लॉगआउट करा" style="color: #ef4444;">
-        <span class="bottom-nav-icon">🚪</span>
-        <span class="bottom-nav-label" style="font-weight: 700; color: #ef4444;">लॉगआउट</span>
+      <button class="bottom-nav-item" id="bottomNavMoreBtn" onclick="app.openMobileMoreDrawer()">
+        <span class="bottom-nav-icon">📱</span>
+        <span class="bottom-nav-label">सर्व मेनू</span>
       </button>
     </nav>
 
@@ -3666,13 +3244,6 @@
           <button class="drawer-tile nav-tab-admin" id="drawerAdminBtn" onclick="app.openMasterAdminModal(); app.closeMobileMoreDrawer();" style="display: none; background: #fef3c7; border: 1.5px solid #f59e0b;">
             <span class="drawer-tile-icon">👑</span>
             <span class="drawer-tile-label" style="color: #92400e; font-weight: 800;">मास्टर ॲडमिन</span>
-          </button>
-        </div>
-
-        <div class="mt-3 pt-2" style="border-top: 1px solid #e2e8f0;">
-          <button type="button" class="btn btn-outline-danger w-100 py-2.5 fw-bold rounded-3 d-flex align-items-center justify-content-center gap-2" onclick="app.closeMobileMoreDrawer(); app.logoutSchool();" style="border-width: 2px;">
-            <span>🚪</span>
-            <span>शाळा सुरक्षितपणे लॉगआउट करा (Logout)</span>
           </button>
         </div>
       </div>
@@ -4335,11 +3906,11 @@
   <div id="printSlipContainer" class="print-only-slip"></div>
 
   <!-- Application Logic Scripts -->
-  <script src="view-only-guard.js?v=20261106_v5"></script>
-  <script src="firebase-config.js?v=20261106_v5"></script>
-  <script src="cloud-sync.js?v=20261106_v5"></script>
-  <script src="excel-engine.js?v=20261106_v5"></script>
-  <script src="test-suite.js?v=20261106_v5"></script>
-  <script src="app.js?v=20261106_v5"></script>
+  <script src="view-only-guard.js?v=20261102_v4"></script>
+  <script src="firebase-config.js?v=20261102_v4"></script>
+  <script src="cloud-sync.js?v=20261102_v4"></script>
+  <script src="excel-engine.js?v=20261102_v4"></script>
+  <script src="test-suite.js?v=20261102_v4"></script>
+  <script src="app.js?v=20261102_v4"></script>
 </body>
 </html>
