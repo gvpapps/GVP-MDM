@@ -715,15 +715,28 @@ const excelEngine = {
     ];
     const monthName = monthNamesMarathi[month] + ' ' + year;
 
+    const section = (typeof app !== 'undefined' && app.activeSection) ? app.activeSection : 'primary';
+    const isUpper = (section === 'upper');
+    const secHeading = isUpper ? 'इ. 6 ते 8' : 'इ. 1 ते 5';
+    const pat = (typeof app !== 'undefined' && app.getActivePat)
+      ? app.getActivePat(section)
+      : (isUpper ? (appData.settings.patUpper || 0) : (appData.settings.patPrimary || appData.settings.pat || 0));
+    const fuelRate = (typeof app !== 'undefined' && app.getActiveFuelRate)
+      ? app.getActiveFuelRate(section)
+      : (isUpper ? 2.17 : 1.51);
+
     const wb = XLSX.utils.book_new();
-    const stockSummary = app.computeMonthlyStock(yearMonth);
+    const stockSummary = app.computeMonthlyStock(yearMonth, section);
     const op = stockSummary.opening || {};
     const rc = stockSummary.received || {};
     const totAvail = stockSummary.totalAvailable || {};
     const consumed = stockSummary.consumed || {};
     const closing = stockSummary.closing || {};
 
-    const receiptsInMonth = (appData.stockReceipts || []).filter(r => r.date && r.date.startsWith(yearMonth));
+    const activeReceipts = (typeof app !== 'undefined' && app.getActiveReceipts)
+      ? (app.getActiveReceipts() || [])
+      : (appData.stockReceipts || []);
+    const receiptsInMonth = activeReceipts.filter(r => r.date && r.date.startsWith(yearMonth));
     let receiptText = 'निरंक / —';
     if (receiptsInMonth.length > 0) {
       receiptText = receiptsInMonth.map(r => {
@@ -733,13 +746,13 @@ const excelEngine = {
     }
 
     const fbData = [];
-    fbData.push(["शालेय पोषण आहार योजना - प्रपत्र ब (इ. 1 ते 5)"]);
+    fbData.push([`शालेय पोषण आहार योजना - प्रपत्र ब (${secHeading})`]);
     fbData.push(["शाळेने केंद्रप्रमुखांना दरमहा 1 तारखेपर्यंत द्यायचा अहवाल (2 प्रतीत)"]);
     fbData.push([`शाळेचे नांव : ${appData.settings.schoolName}, केंद्र : ${appData.settings.centre}, ता. ${appData.settings.taluka}, जि. ${appData.settings.district}`]);
     fbData.push([]);
     fbData.push([
       `महिना व वर्ष: ${monthName}`, ``, 
-      `पटसंख्या: ${appData.settings.pat}`, ``, 
+      `पटसंख्या (${secHeading}): ${pat}`, ``, 
       `उपस्थित विद्यार्थी (ताटे): ${stockSummary.totalPlates}`, ``, 
       `एकूण कार्यदिवस: ${stockSummary.workingDays}`, ``, 
       `अन्न शिजवून दिलेले दिवस: ${stockSummary.workingDays}`
@@ -755,14 +768,21 @@ const excelEngine = {
 
     const fbItems = Object.keys(appData.ingredients || {}).map(key => {
       const ing = appData.ingredients[key];
+      const itemRate = (typeof app !== 'undefined' && app.getIngredientRate)
+        ? app.getIngredientRate(key, section)
+        : (isUpper ? (ing.upperRate || ing.defaultRate) : ing.defaultRate);
       return {
         name: ing.name,
         key: key,
-        rate: ing.defaultRate,
+        rate: itemRate,
         unit: ing.unit,
         category: ing.category
       };
     });
+
+    const activeDemands = (typeof app !== 'undefined' && app.getActiveCustomDemands)
+      ? app.getActiveCustomDemands()
+      : (isUpper ? (appData.customDemandsUpper || {}) : (appData.customDemands || {}));
 
     fbItems.forEach((item, idx) => {
       const openQty = op[item.key] || 0;
@@ -770,9 +790,9 @@ const excelEngine = {
       const totQty = totAvail[item.key] || 0;
       const usedQty = consumed[item.key] || 0;
       const balQty = closing[item.key] || 0;
-      const defaultDemand = +(item.rate * appData.settings.pat * 20).toFixed(3);
-      const nextDemand = (appData.customDemands && appData.customDemands[yearMonth] && appData.customDemands[yearMonth][item.key] !== undefined)
-        ? appData.customDemands[yearMonth][item.key]
+      const defaultDemand = +(item.rate * pat * 20).toFixed(3);
+      const nextDemand = (activeDemands && activeDemands[yearMonth] && activeDemands[yearMonth][item.key] !== undefined)
+        ? activeDemands[yearMonth][item.key]
         : defaultDemand;
 
       const customRemark = (appData.formBRemarks && appData.formBRemarks[yearMonth] && appData.formBRemarks[yearMonth][item.key])
@@ -794,8 +814,8 @@ const excelEngine = {
       fbData.push([`* नोंद: या महिन्यात खराब/नासाडी झालेले धान्य (${dmgDetails}) वापर/शिजवलेल्या धान्यात समाविष्ट केले आहे.`]);
     }
     fbData.push([`1) महिन्यातील एकूण ताटांची संख्या : ${stockSummary.totalPlates}`]);
-    const fuelGrant = Math.round(stockSummary.totalPlates * (appData.settings.fuelRate || 1.51));
-    fbData.push([`2) इंधन व भाजीपाल्यासाठी खर्च केलेले अनुदान रु. =${fuelGrant}/- (ताटांची संख्या ${stockSummary.totalPlates} X दर ${appData.settings.fuelRate}/-) (शासनस्तरावरून निश्चित केल्यानुसार)`]);
+    const fuelGrant = Math.round(stockSummary.totalPlates * fuelRate);
+    fbData.push([`2) इंधन व भाजीपाल्यासाठी खर्च केलेले अनुदान रु. =${fuelGrant}/- (ताटांची संख्या ${stockSummary.totalPlates} X दर ${fuelRate}/-) (शासनस्तरावरून निश्चित केल्यानुसार)`]);
     const cookRate = appData.settings.cookHonorarium || 2500;
     const cookAmt = cookRate * (appData.settings.cookCount || 1);
     fbData.push([`3) स्वयंपाकी तथा मदतनीस मानधन रु. =${cookAmt}/- (रु. ${cookRate} X नेमलेले स्वयंपाकी संख्या: ${appData.settings.cookCount || 1})`]);

@@ -4032,15 +4032,58 @@ body {
 }
 
 .taste-school-header .taste-register-title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #1d4ed8;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #1e3a8a;
   background: #eff6ff;
   display: inline-block;
-  padding: 0.35rem 1.25rem;
+  padding: 0.4rem 1.4rem;
   border-radius: var(--radius-full);
-  margin-top: 0.25rem;
-  border: 1px solid #bfdbfe;
+  margin-top: 0.35rem;
+  border: 1.5px solid #bfdbfe;
+  letter-spacing: 0.3px;
+}
+
+.print-only {
+  display: none;
+}
+
+.taste-inline-select {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.45rem;
+  border-radius: 999px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  cursor: pointer;
+  outline: none;
+  min-width: 82px;
+  text-align: center;
+}
+
+.taste-inline-select.excellent {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+
+.taste-inline-select.good {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+
+.taste-inline-select.tasty {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
+}
+
+.taste-inline-select.satisfactory {
+  background: #e0e7ff;
+  color: #3730a3;
+  border-color: #a5b4fc;
 }
 
 .taste-school-header .taste-period-badge {
@@ -4107,10 +4150,16 @@ body {
   border: 1px solid #bfdbfe;
 }
 
+.taste-badge-quality.tasty {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
 .taste-badge-quality.satisfactory {
-  background: #fef9c3;
-  color: #854d0e;
-  border: 1px solid #fef08a;
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
 }
 
 .taste-chips-container {
@@ -4348,6 +4397,12 @@ body {
     padding: 0 !important;
   }
 
+  body.print-taste .print-only,
+  body.printing-taste .print-only,
+  body.has-mobile-print-active .print-only {
+    display: inline-block !important;
+  }
+
   body.print-taste #tab-taste,
   body.printing-taste #tab-taste {
     display: block !important;
@@ -4363,13 +4418,17 @@ body {
   }
 
   body.print-taste .taste-printable-sheet,
-  body.printing-taste .taste-printable-sheet {
-    display: block !important;
+  body.printing-taste .taste-printable-sheet,
+  body.has-mobile-print-active .taste-printable-sheet {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
     box-shadow: none !important;
     border: none !important;
     box-sizing: border-box !important;
     width: 100% !important;
-    max-width: 188mm !important;
+    max-width: 100% !important;
+    min-height: 274mm !important;
     padding: 0 !important;
     margin: 0 auto !important;
     page-break-inside: avoid !important;
@@ -4379,7 +4438,8 @@ body {
   }
 
   body.print-taste .taste-school-header,
-  body.printing-taste .taste-school-header {
+  body.printing-taste .taste-school-header,
+  body.has-mobile-print-active .taste-school-header {
     text-align: center !important;
     margin-bottom: 4px !important;
     padding-bottom: 3px !important;
@@ -4387,8 +4447,9 @@ body {
   }
 
   body.print-taste .taste-school-header .school-gov-title,
-  body.printing-taste .taste-school-header .school-gov-title {
-    font-size: 7.6pt !important;
+  body.printing-taste .taste-school-header .school-gov-title,
+  body.has-mobile-print-active .taste-school-header .school-gov-title {
+    font-size: 8pt !important;
     font-weight: 700 !important;
     color: #334155 !important;
     line-height: 1.2 !important;
@@ -4396,8 +4457,9 @@ body {
   }
 
   body.print-taste .taste-school-header .school-main-name,
-  body.printing-taste .taste-school-header .school-main-name {
-    font-size: 12.5pt !important;
+  body.printing-taste .taste-school-header .school-main-name,
+  body.has-mobile-print-active .taste-school-header .school-main-name {
+    font-size: 13pt !important;
     font-weight: 800 !important;
     color: #0f172a !important;
     margin: 2px 0 !important;
@@ -4405,45 +4467,51 @@ body {
   }
 
   body.print-taste .taste-school-header .school-sub-details,
-  body.printing-taste .taste-school-header .school-sub-details {
-    font-size: 7.2pt !important;
+  body.printing-taste .taste-school-header .school-sub-details,
+  body.has-mobile-print-active .taste-school-header .school-sub-details {
+    font-size: 7.5pt !important;
     color: #475569 !important;
     margin-bottom: 2px !important;
-    line-height: 1.15 !important;
+    line-height: 1.2 !important;
   }
 
   body.print-taste .taste-school-header .taste-register-title,
-  body.printing-taste .taste-school-header .taste-register-title {
-    font-size: 9.2pt !important;
-    font-weight: 800 !important;
+  body.printing-taste .taste-school-header .taste-register-title,
+  body.has-mobile-print-active .taste-school-header .taste-register-title {
+    font-size: 14pt !important;
+    font-weight: 900 !important;
     color: #1e3a8a !important;
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     margin-top: 2px !important;
-    line-height: 1.2 !important;
+    line-height: 1.25 !important;
     display: block !important;
   }
 
   body.print-taste .taste-school-header .taste-period-badge,
-  body.printing-taste .taste-school-header .taste-period-badge {
-    font-size: 8pt !important;
+  body.printing-taste .taste-school-header .taste-period-badge,
+  body.has-mobile-print-active .taste-school-header .taste-period-badge {
+    font-size: 8.4pt !important;
     margin-top: 2px !important;
     color: #0f172a !important;
     font-weight: 700 !important;
-    line-height: 1.15 !important;
+    line-height: 1.2 !important;
   }
 
   body.print-taste .table-responsive,
-  body.printing-taste .table-responsive {
+  body.printing-taste .table-responsive,
+  body.has-mobile-print-active .table-responsive {
     overflow: visible !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
+    flex: 1 1 auto !important;
   }
 
   body.print-taste .taste-register-table,
-  body.printing-taste .taste-register-table {
+  body.printing-taste .taste-register-table,
+  body.has-mobile-print-active .taste-register-table {
     width: 100% !important;
     border-collapse: collapse !important;
     margin: 0 0 4px 0 !important;
@@ -4453,123 +4521,188 @@ body {
   body.print-taste .taste-register-table th,
   body.print-taste .taste-register-table td,
   body.printing-taste .taste-register-table th,
-  body.printing-taste .taste-register-table td {
+  body.printing-taste .taste-register-table td,
+  body.has-mobile-print-active .taste-register-table th,
+  body.has-mobile-print-active .taste-register-table td {
     border: 0.6pt solid #334155 !important;
-    padding: 3.5px 3px !important;
-    font-size: 8.2pt !important;
-    line-height: 1.25 !important;
+    padding: 2px 3px !important;
+    font-size: 8pt !important;
+    line-height: 1.2 !important;
     vertical-align: middle !important;
-    height: 7.2mm !important;
+    height: var(--taste-row-h, 7mm) !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
   }
 
   body.print-taste .taste-register-table th,
-  body.printing-taste .taste-register-table th {
+  body.printing-taste .taste-register-table th,
+  body.has-mobile-print-active .taste-register-table th {
     background: #f1f5f9 !important;
     font-weight: 800 !important;
     color: #0f172a !important;
     text-align: center !important;
-    font-size: 8.5pt !important;
-    padding: 4px 3px !important;
-    border-bottom: 1.5pt solid #0f172a !important;
+    font-size: 8.4pt !important;
+    padding: 3px 3px !important;
+    border-bottom: 1.4pt solid #0f172a !important;
     height: 8mm !important;
   }
 
-  /* Fixed Print Column Widths for Balanced Margins */
+  /* Fixed 7-Column Print Widths for Balanced Single-Page A4 Layout */
   body.print-taste .taste-register-table th:nth-child(1),
-  body.print-taste .taste-register-table td:nth-child(1) { width: 5% !important; text-align: center !important; }
+  body.print-taste .taste-register-table td:nth-child(1),
+  body.printing-taste .taste-register-table th:nth-child(1),
+  body.printing-taste .taste-register-table td:nth-child(1),
+  body.has-mobile-print-active .taste-register-table th:nth-child(1),
+  body.has-mobile-print-active .taste-register-table td:nth-child(1) { width: 5% !important; text-align: center !important; }
   body.print-taste .taste-register-table th:nth-child(2),
-  body.print-taste .taste-register-table td:nth-child(2) { width: 14% !important; }
+  body.print-taste .taste-register-table td:nth-child(2),
+  body.printing-taste .taste-register-table th:nth-child(2),
+  body.printing-taste .taste-register-table td:nth-child(2),
+  body.has-mobile-print-active .taste-register-table th:nth-child(2),
+  body.has-mobile-print-active .taste-register-table td:nth-child(2) { width: 13% !important; text-align: center !important; }
   body.print-taste .taste-register-table th:nth-child(3),
-  body.print-taste .taste-register-table td:nth-child(3) { width: 17% !important; }
+  body.print-taste .taste-register-table td:nth-child(3),
+  body.printing-taste .taste-register-table th:nth-child(3),
+  body.printing-taste .taste-register-table td:nth-child(3),
+  body.has-mobile-print-active .taste-register-table th:nth-child(3),
+  body.has-mobile-print-active .taste-register-table td:nth-child(3) { width: 25% !important; text-align: left !important; padding-left: 4px !important; }
   body.print-taste .taste-register-table th:nth-child(4),
-  body.print-taste .taste-register-table td:nth-child(4) { width: 8% !important; text-align: center !important; }
+  body.print-taste .taste-register-table td:nth-child(4),
+  body.printing-taste .taste-register-table th:nth-child(4),
+  body.printing-taste .taste-register-table td:nth-child(4),
+  body.has-mobile-print-active .taste-register-table th:nth-child(4),
+  body.has-mobile-print-active .taste-register-table td:nth-child(4) { width: 9% !important; text-align: center !important; }
   body.print-taste .taste-register-table th:nth-child(5),
-  body.print-taste .taste-register-table td:nth-child(5) { width: 20% !important; }
+  body.print-taste .taste-register-table td:nth-child(5),
+  body.printing-taste .taste-register-table th:nth-child(5),
+  body.printing-taste .taste-register-table td:nth-child(5),
+  body.has-mobile-print-active .taste-register-table th:nth-child(5),
+  body.has-mobile-print-active .taste-register-table td:nth-child(5) { width: 22% !important; text-align: left !important; padding-left: 4px !important; }
   body.print-taste .taste-register-table th:nth-child(6),
-  body.print-taste .taste-register-table td:nth-child(6) { width: 8% !important; text-align: center !important; }
+  body.print-taste .taste-register-table td:nth-child(6),
+  body.printing-taste .taste-register-table th:nth-child(6),
+  body.printing-taste .taste-register-table td:nth-child(6),
+  body.has-mobile-print-active .taste-register-table th:nth-child(6),
+  body.has-mobile-print-active .taste-register-table td:nth-child(6) { width: 12% !important; text-align: center !important; }
   body.print-taste .taste-register-table th:nth-child(7),
-  body.print-taste .taste-register-table td:nth-child(7) { width: 13% !important; text-align: center !important; }
-  body.print-taste .taste-register-table th:nth-child(8),
-  body.print-taste .taste-register-table td:nth-child(8) { width: 15% !important; text-align: center !important; }
+  body.print-taste .taste-register-table td:nth-child(7),
+  body.printing-taste .taste-register-table th:nth-child(7),
+  body.printing-taste .taste-register-table td:nth-child(7),
+  body.has-mobile-print-active .taste-register-table th:nth-child(7),
+  body.has-mobile-print-active .taste-register-table td:nth-child(7) { width: 14% !important; text-align: center !important; }
 
   body.print-taste .taste-register-table tr.holiday-row td,
-  body.printing-taste .taste-register-table tr.holiday-row td {
+  body.printing-taste .taste-register-table tr.holiday-row td,
+  body.has-mobile-print-active .taste-register-table tr.holiday-row td {
     background-color: #f8fafc !important;
     color: #475569 !important;
   }
 
   body.print-taste .taste-register-table tr.sunday-row td,
-  body.printing-taste .taste-register-table tr.sunday-row td {
+  body.printing-taste .taste-register-table tr.sunday-row td,
+  body.has-mobile-print-active .taste-register-table tr.sunday-row td {
     background-color: #fff1f2 !important;
     color: #9f1239 !important;
   }
 
   body.print-taste .taste-register-table tr.empty-meal-row td,
-  body.printing-taste .taste-register-table tr.empty-meal-row td {
+  body.printing-taste .taste-register-table tr.empty-meal-row td,
+  body.has-mobile-print-active .taste-register-table tr.empty-meal-row td {
     background-color: #ffffff !important;
   }
 
   body.print-taste .taste-badge-quality,
-  body.printing-taste .taste-badge-quality {
+  body.printing-taste .taste-badge-quality,
+  body.has-mobile-print-active .taste-badge-quality {
     display: inline-block !important;
     padding: 1px 4px !important;
     border: 0.5pt solid #cbd5e1 !important;
     border-radius: 3px !important;
     background: #f8fafc !important;
-    font-weight: 700 !important;
+    font-weight: 800 !important;
     font-size: 7.2pt !important;
     color: #0f172a !important;
   }
 
   body.print-taste .taste-badge-quality.excellent,
-  body.printing-taste .taste-badge-quality.excellent {
+  body.printing-taste .taste-badge-quality.excellent,
+  body.has-mobile-print-active .taste-badge-quality.excellent {
     color: #15803d !important;
     background: #f0fdf4 !important;
     border-color: #86efac !important;
   }
 
   body.print-taste .taste-badge-quality.good,
-  body.printing-taste .taste-badge-quality.good {
+  body.printing-taste .taste-badge-quality.good,
+  body.has-mobile-print-active .taste-badge-quality.good {
     color: #0369a1 !important;
     background: #f0f9ff !important;
     border-color: #7dd3fc !important;
   }
 
+  body.print-taste .taste-badge-quality.tasty,
+  body.printing-taste .taste-badge-quality.tasty,
+  body.has-mobile-print-active .taste-badge-quality.tasty {
+    color: #b45309 !important;
+    background: #fffbeb !important;
+    border-color: #fcd34d !important;
+  }
+
+  body.print-taste .taste-badge-quality.satisfactory,
+  body.printing-taste .taste-badge-quality.satisfactory,
+  body.has-mobile-print-active .taste-badge-quality.satisfactory {
+    color: #4338ca !important;
+    background: #eef2ff !important;
+    border-color: #c7d2fe !important;
+  }
+
   body.print-taste .taste-signatures-row,
-  body.printing-taste .taste-signatures-row {
-    margin-top: 10px !important;
-    padding-top: 6px !important;
+  body.printing-taste .taste-signatures-row,
+  body.has-mobile-print-active .taste-signatures-row {
+    margin-top: 8px !important;
+    padding-top: 5px !important;
     border-top: 1pt solid #94a3b8 !important;
     display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     justify-content: space-between !important;
+    align-items: flex-end !important;
+    width: 100% !important;
+    gap: 6px !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
 
   body.print-taste .taste-sign-col,
-  body.printing-taste .taste-sign-col {
+  body.printing-taste .taste-sign-col,
+  body.has-mobile-print-active .taste-sign-col {
     text-align: center !important;
-    flex: 1 !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
   }
 
   body.print-taste .taste-sign-col .sign-space,
-  body.printing-taste .taste-sign-col .sign-space {
-    height: 35px !important;
+  body.printing-taste .taste-sign-col .sign-space,
+  body.has-mobile-print-active .taste-sign-col .sign-space {
+    height: 28px !important;
   }
 
   body.print-taste .taste-sign-col strong,
-  body.printing-taste .taste-sign-col strong {
-    font-size: 8.8pt !important;
+  body.printing-taste .taste-sign-col strong,
+  body.has-mobile-print-active .taste-sign-col strong {
+    font-size: 8.5pt !important;
     color: #0f172a !important;
     display: block !important;
-    line-height: 1.25 !important;
+    line-height: 1.2 !important;
   }
 
   body.print-taste .taste-sign-col span,
-  body.printing-taste .taste-sign-col span {
-    font-size: 8pt !important;
+  body.printing-taste .taste-sign-col span,
+  body.has-mobile-print-active .taste-sign-col span {
+    font-size: 7.4pt !important;
     color: #475569 !important;
-    line-height: 1.2 !important;
+    display: block !important;
+    line-height: 1.15 !important;
   }
 }
 
@@ -5203,7 +5336,8 @@ body {
   }
 
   .taste-register-title {
-    font-size: 0.84rem;
+    font-size: 1.05rem;
+    font-weight: 900;
   }
 
   .excel-sheet-card {

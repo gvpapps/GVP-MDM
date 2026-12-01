@@ -5694,6 +5694,19 @@ const app = {
   },
 
   /**
+   * Normalize Taste Feedback to one of the 4 official dropdown options
+   */
+  normalizeTasteFeedback(val) {
+    const valid = ['उत्कृष्ट', 'चांगला', 'उत्तम', 'चविष्ट'];
+    const trimmed = String(val || '').trim();
+    if (valid.includes(trimmed)) return trimmed;
+    if (trimmed.includes('चांगल') || trimmed === 'समाधानकारक') return 'चांगला';
+    if (trimmed.includes('चविष्ट')) return 'चविष्ट';
+    if (trimmed.includes('उत्तम')) return 'उत्तम';
+    return 'उत्कृष्ट';
+  },
+
+  /**
    * Update Daily Taste Inspection card fields on Daily Entry tab
    */
   updateDailyTasteFormFields(dateStr) {
@@ -5702,18 +5715,18 @@ const app = {
     const nameEl = document.getElementById('dailyTasteTesterName');
     const timeEl = document.getElementById('dailyTasteTime');
     const qualEl = document.getElementById('dailyTasteQuality');
-    const remEl = document.getElementById('dailyTasteRemark');
 
     const defaultTime = this.getDefaultTasteTime(dateStr);
-    const existing = (this.data && this.data.tasteRecords) ? this.data.tasteRecords[dateStr] : null;
+    const activeSection = this.activeSection || 'primary';
+    const tasteMap = (activeSection === 'upper') ? this.getActiveTasteRecords('upper') : this.getActiveTasteRecords('primary');
+    const existing = tasteMap ? tasteMap[dateStr] : null;
     const set = (this.data && this.data.settings) || {};
     const defaultHm = set.headmaster || 'मुख्याध्यापक';
 
     if (existing) {
       if (nameEl) nameEl.value = existing.testerName || defaultHm;
       if (timeEl) timeEl.value = existing.time || defaultTime;
-      if (qualEl) qualEl.value = existing.quality || 'उत्कृष्ट';
-      if (remEl) remEl.value = existing.tasteRemark || 'उत्तम: आहार ताजा, चविष्ट आणि अत्यंत चांगल्या प्रकारे शिजलेला आहे.';
+      if (qualEl) qualEl.value = this.normalizeTasteFeedback(existing.quality || existing.tasteRemark);
       if (roleEl) {
         if (existing.testerRole === 'मुख्याध्यापक') roleEl.value = 'headmaster';
         else if (existing.testerRole === 'सहशिक्षक') roleEl.value = 'assistantTeacher';
@@ -5726,7 +5739,6 @@ const app = {
       if (nameEl) nameEl.value = defaultHm;
       if (timeEl) timeEl.value = defaultTime;
       if (qualEl) qualEl.value = 'उत्कृष्ट';
-      if (remEl) remEl.value = 'उत्तम: आहार ताजा, चविष्ट आणि अत्यंत चांगल्या प्रकारे शिजलेला आहे.';
     }
   },
 
@@ -6338,7 +6350,6 @@ const app = {
       const nameEl = document.getElementById('dailyTasteTesterName');
       const timeEl = document.getElementById('dailyTasteTime');
       const qualEl = document.getElementById('dailyTasteQuality');
-      const remEl = document.getElementById('dailyTasteRemark');
 
       const defTime = this.getDefaultTasteTime(dateStr);
       const hmDefault = (this.data.settings && this.data.settings.headmaster) || 'मुख्याध्यापक';
@@ -6353,8 +6364,7 @@ const app = {
 
       const testerName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : hmDefault;
       const testerTime = (timeEl && timeEl.value.trim()) ? timeEl.value.trim() : defTime;
-      const quality = (qualEl && qualEl.value) ? qualEl.value : 'उत्कृष्ट';
-      const remark = (remEl && remEl.value.trim()) ? remEl.value.trim() : 'उत्तम: आहार ताजा, चविष्ट आणि अत्यंत चांगल्या प्रकारे शिजलेला आहे.';
+      const quality = this.normalizeTasteFeedback(qualEl ? qualEl.value : 'उत्कृष्ट');
 
       targetTaste[dateStr] = {
         date: dateStr,
@@ -6364,7 +6374,7 @@ const app = {
         testerName: testerName,
         testerRole: roleText,
         quality: quality,
-        tasteRemark: remark,
+        tasteRemark: quality,
         isAuto: false
       };
       // Also sync to upper taste records if composite school
@@ -6959,8 +6969,9 @@ const app = {
     // Auto Taste records for both
     if (!isHoliday) {
       const dObj = new Date(dateStr + "T12:00:00");
-      const shortRemarks = ["उत्तम", "चविष्ट", "उत्तम", "चांगली", "चविष्ट"];
-      const rIdx = (dObj.getDate() - 1) % shortRemarks.length;
+      const feedbackOptions = ["उत्कृष्ट", "चांगला", "उत्तम", "चविष्ट"];
+      const rIdx = (dObj.getDate() - 1) % feedbackOptions.length;
+      const qVal = feedbackOptions[rIdx];
 
       const tasteTime = this.getDefaultTasteTime(dateStr);
       if (pChildren > 0) {
@@ -6972,8 +6983,8 @@ const app = {
           menuName: recPrimary.menuName,
           testerName: this.data.settings.headmaster || 'मुख्याध्यापक',
           testerRole: 'मुख्याध्यापक',
-          quality: 'उत्कृष्ट',
-          tasteRemark: shortRemarks[rIdx],
+          quality: qVal,
+          tasteRemark: qVal,
           isAuto: true
         };
       }
@@ -6986,8 +6997,8 @@ const app = {
           menuName: recUpper.menuName,
           testerName: this.data.settings.headmaster || 'मुख्याध्यापक',
           testerRole: 'मुख्याध्यापक',
-          quality: 'उत्कृष्ट',
-          tasteRemark: shortRemarks[rIdx],
+          quality: qVal,
+          tasteRemark: qVal,
           isAuto: true
         };
       }
@@ -8297,8 +8308,14 @@ const app = {
     }
     const fbSecBadge = document.getElementById('fbSectionBadge');
     if (fbSecBadge) fbSecBadge.textContent = secName;
+    const sectionText = isUpper ? '(इ. 6 ते 8)' : '(इ. 1 ते 5)';
     const fbTitleSection = document.getElementById('fbTitleSection');
-    if (fbTitleSection) fbTitleSection.textContent = isUpper ? '(इ. 6 ते 8)' : '(इ. 1 ते 5)';
+    if (fbTitleSection) fbTitleSection.textContent = sectionText;
+    const fbPrintTitleSection = document.getElementById('fbPrintTitleSection');
+    if (fbPrintTitleSection) fbPrintTitleSection.textContent = sectionText;
+    if (typeof document !== 'undefined' && document.querySelectorAll) {
+      document.querySelectorAll('.banner-title-section').forEach(el => { el.textContent = sectionText; });
+    }
 
     const pat = this.getActivePat();
     const fuelRate = this.getActiveFuelRate();
@@ -8611,12 +8628,14 @@ const app = {
     const printContainer = document.getElementById('printSlipContainer');
     if (printContainer) printContainer.innerHTML = '';
     this.switchTab('formb');
+    this.renderFormB();
     const picker = document.getElementById('formbMonthPicker');
     const ym = (picker && picker.value) ? picker.value : (this.currentMonth || new Date().toISOString().substring(0, 7));
     const [yrS] = ym.split('-');
     const mName = this.getMonthNameMarathi(ym);
-    const reportTitle = `प्रपत्र_ब_${mName}_${yrS}`;
-    this.preparePrintReportTitle('प्रपत्र_ब', `${mName}_${yrS}`);
+    const secLabel = (this.activeSection === 'upper') ? 'इ_६ते८' : 'इ_१ते५';
+    const reportTitle = `प्रपत्र_ब_${secLabel}_${mName}_${yrS}`;
+    this.preparePrintReportTitle(`प्रपत्र_ब_${secLabel}`, `${mName}_${yrS}`);
 
     const isMobile = (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 768);
     const isEmbedded = (window.self !== window.top);
@@ -9036,7 +9055,9 @@ const app = {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = htmlToPrint;
     tempDiv.querySelectorAll('.no-print, .mobile-scroll-hint, .btn, .filter-actions, .panel-header, select, input, textarea').forEach(n => {
-      if (n.tagName === 'SELECT') {
+      if (n.classList && n.classList.contains('no-print')) {
+        n.remove();
+      } else if (n.tagName === 'SELECT') {
         const span = document.createElement('span');
         span.textContent = n.options && n.options[n.selectedIndex] ? n.options[n.selectedIndex].text : n.value;
         span.style.fontWeight = 'bold';
@@ -9596,6 +9617,162 @@ const app = {
       font-size: 7.8pt !important;
       display: block !important;
     }
+
+    /* Universal Single-Page A4 Portrait Taste Register Styling (Mobile & Embedded) */
+    .print-only {
+      display: inline-block !important;
+    }
+    .taste-printable-sheet {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 274mm !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      margin: 0 auto !important;
+      padding: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .taste-school-header {
+      text-align: center !important;
+      margin-bottom: 4px !important;
+      padding-bottom: 3px !important;
+      border-bottom: 1.5pt solid #0f172a !important;
+    }
+    .taste-school-header .school-gov-title {
+      font-size: 8pt !important;
+      font-weight: 700 !important;
+      color: #334155 !important;
+      line-height: 1.2 !important;
+    }
+    .taste-school-header .school-main-name {
+      font-size: 13pt !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      margin: 2px 0 !important;
+      line-height: 1.2 !important;
+    }
+    .taste-school-header .school-sub-details {
+      font-size: 7.5pt !important;
+      color: #475569 !important;
+      margin-bottom: 2px !important;
+      line-height: 1.2 !important;
+    }
+    .taste-school-header .taste-register-title {
+      font-size: 14pt !important;
+      font-weight: 900 !important;
+      color: #1e3a8a !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      margin-top: 2px !important;
+      line-height: 1.25 !important;
+      display: block !important;
+    }
+    .taste-school-header .taste-period-badge {
+      font-size: 8.4pt !important;
+      margin-top: 2px !important;
+      color: #0f172a !important;
+      font-weight: 700 !important;
+      line-height: 1.2 !important;
+    }
+    .taste-printable-sheet .table-responsive {
+      flex: 1 1 auto !important;
+      overflow: visible !important;
+    }
+    .taste-register-table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: fixed !important;
+      margin: 0 0 4px 0 !important;
+    }
+    .taste-register-table th,
+    .taste-register-table td {
+      border: 0.6pt solid #334155 !important;
+      padding: 2px 3px !important;
+      font-size: 8pt !important;
+      line-height: 1.2 !important;
+      vertical-align: middle !important;
+      height: var(--taste-row-h, 7mm) !important;
+      word-wrap: break-word !important;
+      overflow-wrap: break-word !important;
+    }
+    .taste-register-table th {
+      background: #f1f5f9 !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+      text-align: center !important;
+      font-size: 8.4pt !important;
+      padding: 3px 3px !important;
+      border-bottom: 1.4pt solid #0f172a !important;
+      height: 8mm !important;
+    }
+    .taste-register-table th:nth-child(1), .taste-register-table td:nth-child(1) { width: 5% !important; text-align: center !important; }
+    .taste-register-table th:nth-child(2), .taste-register-table td:nth-child(2) { width: 13% !important; text-align: center !important; }
+    .taste-register-table th:nth-child(3), .taste-register-table td:nth-child(3) { width: 25% !important; text-align: left !important; padding-left: 4px !important; }
+    .taste-register-table th:nth-child(4), .taste-register-table td:nth-child(4) { width: 9% !important; text-align: center !important; }
+    .taste-register-table th:nth-child(5), .taste-register-table td:nth-child(5) { width: 22% !important; text-align: left !important; padding-left: 4px !important; }
+    .taste-register-table th:nth-child(6), .taste-register-table td:nth-child(6) { width: 12% !important; text-align: center !important; }
+    .taste-register-table th:nth-child(7), .taste-register-table td:nth-child(7) { width: 14% !important; text-align: center !important; }
+    .taste-register-table tr.sunday-row td {
+      background-color: #fff1f2 !important;
+      color: #9f1239 !important;
+    }
+    .taste-register-table tr.holiday-row td {
+      background-color: #f8fafc !important;
+      color: #475569 !important;
+    }
+    .taste-badge-quality {
+      display: inline-block !important;
+      padding: 1px 4px !important;
+      border-radius: 3px !important;
+      font-weight: 800 !important;
+      font-size: 7.2pt !important;
+      color: #0f172a !important;
+      background: #f8fafc !important;
+      border: 0.5pt solid #cbd5e1 !important;
+    }
+    .taste-badge-quality.excellent { color: #15803d !important; background: #f0fdf4 !important; border-color: #86efac !important; }
+    .taste-badge-quality.good { color: #0369a1 !important; background: #f0f9ff !important; border-color: #7dd3fc !important; }
+    .taste-badge-quality.tasty { color: #b45309 !important; background: #fffbeb !important; border-color: #fcd34d !important; }
+    .taste-badge-quality.satisfactory { color: #4338ca !important; background: #eef2ff !important; border-color: #c7d2fe !important; }
+    .taste-signatures-row {
+      margin-top: 8px !important;
+      padding-top: 5px !important;
+      border-top: 1pt solid #94a3b8 !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+      align-items: flex-end !important;
+      width: 100% !important;
+      gap: 6px !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+    }
+    .taste-sign-col {
+      flex: 1 1 0 !important;
+      min-width: 0 !important;
+      text-align: center !important;
+    }
+    .taste-sign-col .sign-space {
+      height: 28px !important;
+    }
+    .taste-sign-col strong {
+      font-size: 8.5pt !important;
+      color: #0f172a !important;
+      display: block !important;
+      line-height: 1.2 !important;
+    }
+    .taste-sign-col span {
+      font-size: 7.4pt !important;
+      color: #475569 !important;
+      display: block !important;
+      line-height: 1.15 !important;
+    }
   </style>
 </head>
 <body class="print-${orientation}">
@@ -9610,9 +9787,26 @@ const app = {
     ${htmlToPrint}
   </div>
   <script>
+    function fitTasteToOnePage() {
+      try {
+        if ('${reportType}' !== 'taste') return;
+        const sheet = document.querySelector('.taste-printable-sheet');
+        if (!sheet) return;
+        sheet.style.zoom = '';
+        const maxH = 1045; // Full A4 printable height budget (287mm @ 96dpi ~ 1084px)
+        const h = sheet.scrollHeight;
+        if (h > maxH) {
+          const scale = Math.max(0.75, Math.min(1, maxH / h));
+          sheet.style.zoom = scale.toFixed(3);
+        }
+      } catch(e) {}
+    }
+    window.addEventListener('beforeprint', fitTasteToOnePage);
     window.addEventListener('load', () => {
+      fitTasteToOnePage();
       setTimeout(() => {
         try {
+          fitTasteToOnePage();
           window.focus();
           window.print();
         } catch(e) {}
@@ -10536,6 +10730,13 @@ const app = {
     const month = parseInt(parts[1], 10);
     const daysInMonth = new Date(year, month, 0).getDate();
 
+    // Auto-compute exact row height so 28/29/30/31 days fill 100% of 1 A4 page without leftover space
+    const sheetEl = document.getElementById('tastePrintableArea');
+    if (sheetEl && sheetEl.style && typeof sheetEl.style.setProperty === 'function') {
+      const rowHmm = Math.max(6.4, Math.min(8.2, +(216 / Math.max(28, daysInMonth)).toFixed(2)));
+      sheetEl.style.setProperty('--taste-row-h', `${rowHmm}mm`);
+    }
+
     let workingDaysCount = 0;
     let serialNum = 1;
 
@@ -10547,7 +10748,13 @@ const app = {
       { name: 'श्री. डी. बी. पवार', role: 'SMC सदस्य' }
     ];
 
-    const standardShortRemarks = ["उत्तम", "चविष्ट", "उत्तम", "चांगली", "चविष्ट"];
+    const feedbackOptions = ["उत्कृष्ट", "चांगला", "उत्तम", "चविष्ट"];
+    const getQualityClass = (val) => {
+      if (val === 'उत्कृष्ट') return 'excellent';
+      if (val === 'उत्तम') return 'good';
+      if (val === 'चविष्ट') return 'tasty';
+      return 'satisfactory';
+    };
 
     const escapeStr = (s) => {
       if (!s) return '';
@@ -10576,8 +10783,7 @@ const app = {
           <td class="text-center text-muted">—</td>
           <td class="text-center text-muted">—</td>
           <td class="text-center text-muted">—</td>
-          <td class="text-center text-muted">—</td>
-          <td class="text-center"><span class="badge bg-danger text-white" style="font-size:0.72rem; padding: 1px 4px;">रविवार सुट्टी</span></td>
+          <td class="text-center"><span class="badge bg-danger text-white" style="font-size:0.68rem; padding: 1px 4px;">रविवार सुट्टी</span></td>
           <td class="text-center text-muted">—</td>
           <td class="text-center no-print text-muted">—</td>
         `;
@@ -10596,8 +10802,7 @@ const app = {
           <td class="text-center text-muted">—</td>
           <td class="text-center text-muted">—</td>
           <td class="text-center text-muted">—</td>
-          <td class="text-center text-muted">—</td>
-          <td class="text-center"><span class="badge bg-warning text-dark" style="font-size:0.72rem; padding: 1px 4px;">${escapeStr(hReason)}</span></td>
+          <td class="text-center"><span class="badge bg-warning text-dark" style="font-size:0.68rem; padding: 1px 4px;">${escapeStr(hReason)}</span></td>
           <td class="text-center text-muted">—</td>
           <td class="text-center no-print text-muted">—</td>
         `;
@@ -10621,7 +10826,6 @@ const app = {
           <td>&nbsp;</td>
           <td>&nbsp;</td>
           <td>&nbsp;</td>
-          <td>&nbsp;</td>
           <td class="text-center no-print">
             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="app.openTasteModal('${dateStr}')" title="नोंदवा">✏️ नोंदवा</button>
           </td>
@@ -10635,15 +10839,16 @@ const app = {
 
       // फक्त ज्या दिवशी दैनिक मध्ये नोंद आहे तिथेच चव ऑटो ने भरणे
       if (!taste) {
-        const remarkIdx = (d - 1) % standardShortRemarks.length;
+        const optIdx = (d - 1) % feedbackOptions.length;
+        const autoFeedback = feedbackOptions[optIdx];
         taste = {
           date: dateStr,
           time: this.getDefaultTasteTime(dateStr),
           menuName: menuName,
           testerName: set.headmaster || 'मुख्याध्यापक',
           testerRole: 'मुख्याध्यापक',
-          quality: 'उत्कृष्ट',
-          tasteRemark: standardShortRemarks[remarkIdx],
+          quality: autoFeedback,
+          tasteRemark: autoFeedback,
           isAuto: true
         };
       } else {
@@ -10652,7 +10857,8 @@ const app = {
         }
       }
 
-      const qualityClass = (taste.quality === 'उत्कृष्ट') ? 'excellent' : ((taste.quality === 'उत्तम') ? 'good' : 'satisfactory');
+      const qVal = this.normalizeTasteFeedback(taste.quality || taste.tasteRemark);
+      const qualityClass = getQualityClass(qVal);
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -10668,13 +10874,13 @@ const app = {
           <strong>${escapeStr(taste.testerName || set.headmaster || 'मुख्याध्यापक')}</strong>
         </td>
         <td class="text-center">
-          <span class="taste-badge-quality ${qualityClass}">${escapeStr(taste.quality || 'उत्कृष्ट')}</span>
-        </td>
-        <td class="text-center">
-          <strong>${escapeStr(taste.tasteRemark || 'उत्तम')}</strong>
+          <select class="taste-inline-select no-print ${qualityClass}" aria-label="चव अभिप्राय" onchange="app.onInlineTasteFeedbackChange('${dateStr}', this.value)">
+            ${feedbackOptions.map(opt => `<option value="${opt}" ${qVal === opt ? 'selected' : ''}>${opt}</option>`).join('')}
+          </select>
+          <span class="taste-badge-quality print-only ${qualityClass}">${escapeStr(qVal)}</span>
         </td>
         <td class="text-center" style="vertical-align: middle;">
-          <div style="min-height: 12px; border-bottom: 0.75pt dashed #475569; width: 85%; margin: 2px auto;"></div>
+          <div style="min-height: 11px; border-bottom: 0.75pt dashed #475569; width: 85%; margin: 2px auto;"></div>
         </td>
         <td class="text-center no-print">
           <button type="button" class="btn btn-sm btn-outline-primary" onclick="app.openTasteModal('${dateStr}')" title="बदला / संपादित करा">
@@ -10691,6 +10897,36 @@ const app = {
     }
   },
 
+  /**
+   * Inline dropdown handler inside Taste Register table ('चव अभिप्राय' column)
+   */
+  onInlineTasteFeedbackChange(dateStr, newVal) {
+    if (!dateStr) return;
+    const normalized = this.normalizeTasteFeedback(newVal);
+    const set = (this.data && this.data.settings) || {};
+    const records = this.getActiveRecords();
+    const rec = records ? records[dateStr] : null;
+    const tasteRecords = this.getActiveTasteRecords();
+    const existing = tasteRecords[dateStr];
+    const menuName = rec ? this.getDisplayMenuName(rec) : ((existing && existing.menuName) || this.getDefaultMenuForDay(dateStr));
+
+    tasteRecords[dateStr] = {
+      date: dateStr,
+      section: this.activeSection || 'primary',
+      time: (existing && existing.time) ? existing.time : this.getDefaultTasteTime(dateStr),
+      menuName: menuName,
+      testerName: (existing && existing.testerName) ? existing.testerName : (set.headmaster || 'मुख्याध्यापक'),
+      testerRole: (existing && existing.testerRole) ? existing.testerRole : 'मुख्याध्यापक',
+      quality: normalized,
+      tasteRemark: normalized,
+      isAuto: false
+    };
+
+    this.saveState(false, true);
+    this.renderTasteRegister(dateStr.substring(0, 7));
+    this.showToast(`✅ ${dateStr}: चव अभिप्राय "${normalized}" जतन केला!`, 'success');
+  },
+
   openTasteModal(dateStr) {
     const modal = document.getElementById('tasteModal');
     if (!modal) return;
@@ -10701,9 +10937,7 @@ const app = {
     const testerSelect = document.getElementById('tasteFormTesterSelect');
     const roleInput = document.getElementById('tasteFormTesterRole');
     const nameInput = document.getElementById('tasteFormTesterName');
-    const remarkSelect = document.getElementById('tasteFormRemarkSelect');
     const qualitySelect = document.getElementById('tasteFormQuality');
-    const remarkText = document.getElementById('tasteFormRemark');
 
     let targetDate = dateStr;
     if (!targetDate) {
@@ -10714,20 +10948,21 @@ const app = {
     if (dateInput) dateInput.value = targetDate;
     if (timeInput) timeInput.value = this.getDefaultTasteTime(targetDate);
 
-    const rec = this.data.records ? this.data.records[targetDate] : null;
+    const records = this.getActiveRecords();
+    const rec = records ? records[targetDate] : null;
     const defMenu = rec ? this.getDisplayMenuName(rec) : this.getDefaultMenuForDay(targetDate);
     if (menuInput) menuInput.value = defMenu;
 
     const set = this.data.settings || {};
-    const existing = this.data.tasteRecords ? this.data.tasteRecords[targetDate] : null;
+    const tasteRecords = this.getActiveTasteRecords();
+    const existing = tasteRecords ? tasteRecords[targetDate] : null;
 
     if (existing) {
       if (timeInput && existing.time) timeInput.value = existing.time;
       if (menuInput && existing.menuName) menuInput.value = existing.menuName;
       if (roleInput && existing.testerRole) roleInput.value = existing.testerRole;
       if (nameInput && existing.testerName) nameInput.value = existing.testerName;
-      if (qualitySelect && existing.quality) qualitySelect.value = existing.quality;
-      if (remarkText && existing.tasteRemark) remarkText.value = existing.tasteRemark;
+      if (qualitySelect) qualitySelect.value = this.normalizeTasteFeedback(existing.quality || existing.tasteRemark);
 
       if (testerSelect) {
         if (existing.testerRole === 'मुख्याध्यापक') testerSelect.value = 'headmaster';
@@ -10736,23 +10971,12 @@ const app = {
         else if (existing.testerRole === 'स्वयंपाकी') testerSelect.value = 'cook';
         else testerSelect.value = 'manual';
       }
-
-      if (remarkSelect) {
-        const rem = existing.tasteRemark || '';
-        if (rem.includes('चांगली')) remarkSelect.value = 'चांगली';
-        else if (rem.includes('उत्तम')) remarkSelect.value = 'उत्तम';
-        else if (rem.includes('चविष्ट')) remarkSelect.value = 'चविष्ट';
-        else if (rem.includes('आळणी')) remarkSelect.value = 'आळणी';
-        else remarkSelect.value = 'manual';
-      }
     } else {
       // By default: Mukhyadhyapak!
       if (testerSelect) testerSelect.value = 'headmaster';
       if (roleInput) roleInput.value = 'मुख्याध्यापक';
       if (nameInput) nameInput.value = set.headmaster || 'मुख्याध्यापक';
       if (qualitySelect) qualitySelect.value = 'उत्कृष्ट';
-      if (remarkSelect) remarkSelect.value = 'उत्तम';
-      if (remarkText) remarkText.value = 'उत्तम: आहार ताजा, स्वच्छ आणि अत्यंत उत्तम प्रकारे शिजलेला आहे.';
     }
 
     modal.style.display = 'flex';
@@ -10769,25 +10993,24 @@ const app = {
     const dt = dateInput.value;
 
     const menuInput = document.getElementById('tasteFormMenu');
-    const rec = this.data.records ? this.data.records[dt] : null;
+    const records = this.getActiveRecords();
+    const rec = records ? records[dt] : null;
     const defMenu = rec ? this.getDisplayMenuName(rec) : this.getDefaultMenuForDay(dt);
     if (menuInput) menuInput.value = defMenu;
 
-    const existing = this.data.tasteRecords ? this.data.tasteRecords[dt] : null;
+    const tasteRecords = this.getActiveTasteRecords();
+    const existing = tasteRecords ? tasteRecords[dt] : null;
     if (existing) {
       const timeInput = document.getElementById('tasteFormTime');
       const testerSelect = document.getElementById('tasteFormTesterSelect');
       const roleInput = document.getElementById('tasteFormTesterRole');
       const nameInput = document.getElementById('tasteFormTesterName');
       const qualitySelect = document.getElementById('tasteFormQuality');
-      const remarkSelect = document.getElementById('tasteFormRemarkSelect');
-      const remarkText = document.getElementById('tasteFormRemark');
 
       if (timeInput && existing.time) timeInput.value = existing.time;
       if (roleInput && existing.testerRole) roleInput.value = existing.testerRole;
       if (nameInput && existing.testerName) nameInput.value = existing.testerName;
-      if (qualitySelect && existing.quality) qualitySelect.value = existing.quality;
-      if (remarkText && existing.tasteRemark) remarkText.value = existing.tasteRemark;
+      if (qualitySelect) qualitySelect.value = this.normalizeTasteFeedback(existing.quality || existing.tasteRemark);
 
       if (testerSelect) {
         if (existing.testerRole === 'मुख्याध्यापक') testerSelect.value = 'headmaster';
@@ -10795,15 +11018,6 @@ const app = {
         else if (existing.testerRole === 'SMC अध्यक्ष') testerSelect.value = 'president';
         else if (existing.testerRole === 'स्वयंपाकी') testerSelect.value = 'cook';
         else testerSelect.value = 'manual';
-      }
-
-      if (remarkSelect) {
-        const rem = existing.tasteRemark || '';
-        if (rem.includes('चांगली')) remarkSelect.value = 'चांगली';
-        else if (rem.includes('उत्तम')) remarkSelect.value = 'उत्तम';
-        else if (rem.includes('चविष्ट')) remarkSelect.value = 'चविष्ट';
-        else if (rem.includes('आळणी')) remarkSelect.value = 'आळणी';
-        else remarkSelect.value = 'manual';
       }
     }
   },
@@ -10891,7 +11105,6 @@ const app = {
     const roleInput = document.getElementById('tasteFormTesterRole');
     const nameInput = document.getElementById('tasteFormTesterName');
     const qualitySelect = document.getElementById('tasteFormQuality');
-    const remarkText = document.getElementById('tasteFormRemark');
 
     if (!dateInput || !dateInput.value) {
       alert('कृपया दिनांक निवडा.');
@@ -10906,23 +11119,19 @@ const app = {
       return;
     }
 
-    const remark = remarkText ? remarkText.value.trim() : '';
-    if (!remark) {
-      alert('कृपया चव अभिप्राय (शेरा) लिहा.');
-      if (remarkText) remarkText.focus();
-      return;
-    }
-
+    const chosenFeedback = this.normalizeTasteFeedback(qualitySelect ? qualitySelect.value : 'उत्कृष्ट');
     const tasteRecords = this.getActiveTasteRecords();
 
     tasteRecords[dt] = {
       date: dt,
+      section: this.activeSection || 'primary',
       time: timeInput ? timeInput.value.trim() : '12:00 PM',
       menuName: menuInput ? menuInput.value.trim() : 'मासिक आहार',
       testerRole: roleInput ? roleInput.value.trim() : 'मुख्याध्यापक',
       testerName: testerName,
-      quality: qualitySelect ? qualitySelect.value : 'उत्कृष्ट',
-      tasteRemark: remark
+      quality: chosenFeedback,
+      tasteRemark: chosenFeedback,
+      isAuto: false
     };
 
     this.saveState(false, true);
@@ -10946,15 +11155,7 @@ const app = {
     const month = parseInt(parts[1], 10);
     const daysInMonth = new Date(year, month, 0).getDate();
 
-    const defaultTesters = [
-      { name: set.headmaster || 'मुख्याध्यापक', role: 'मुख्याध्यापक' },
-      { name: 'श्री. पी. आर. देशमुख', role: 'सहशिक्षक' },
-      { name: 'सौ. एस. एम. कांबळे', role: 'माता पालक गट प्रतिनिधी' },
-      { name: 'श्री. ए. के. शिंदे', role: 'SMC अध्यक्ष' },
-      { name: 'श्री. डी. बी. पवार', role: 'SMC सदस्य' }
-    ];
-
-    const standardShortRemarks = ["उत्तम", "चविष्ट", "उत्तम", "चांगली", "चविष्ट"];
+    const feedbackOptions = ["उत्कृष्ट", "चांगला", "उत्तम", "चविष्ट"];
 
     const records = this.getActiveRecords();
     const tasteRecords = this.getActiveTasteRecords();
@@ -10984,8 +11185,9 @@ const app = {
         continue;
       }
 
-      const remarkIdx = (d - 1) % standardShortRemarks.length;
+      const optIdx = (d - 1) % feedbackOptions.length;
       const existing = tasteRecords[dateStr];
+      const existingVal = existing ? this.normalizeTasteFeedback(existing.quality || existing.tasteRemark) : feedbackOptions[optIdx];
 
       tasteRecords[dateStr] = {
         date: dateStr,
@@ -10993,8 +11195,8 @@ const app = {
         menuName: menuName,
         testerName: (existing && existing.testerName) ? existing.testerName : (set.headmaster || 'मुख्याध्यापक'),
         testerRole: (existing && existing.testerRole) ? existing.testerRole : 'मुख्याध्यापक',
-        quality: (existing && existing.quality) ? existing.quality : 'उत्कृष्ट',
-        tasteRemark: (existing && existing.tasteRemark) ? existing.tasteRemark : standardShortRemarks[remarkIdx],
+        quality: existingVal,
+        tasteRemark: existingVal,
         isAuto: !existing || existing.isAuto
       };
       addedCount++;
@@ -11013,8 +11215,8 @@ const app = {
     const ym = (sel && sel.value) ? sel.value : (this.currentMonth || new Date().toISOString().substring(0, 7));
     const [yrS] = ym.split('-');
     const mName = this.getMonthNameMarathi(ym);
-    const reportTitle = `चव_नोंदवही_${mName}_${yrS}`;
-    this.preparePrintReportTitle('चव_नोंदवही', `${mName}_${yrS}`);
+    const reportTitle = `दैनिक_भोजन_चव_नोंदवही_${mName}_${yrS}`;
+    this.preparePrintReportTitle('दैनिक_भोजन_चव_नोंदवही', `${mName}_${yrS}`);
 
     const isMobile = (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 768);
     const isEmbedded = (window.self !== window.top);
@@ -11026,15 +11228,30 @@ const app = {
         orientation: 'portrait',
         paperSize: 'A4',
         elementId: 'tastePrintableArea',
-        customMargin: '8mm 10mm 8mm 10mm'
+        customMargin: '5mm 6mm 5mm 6mm'
       });
       return;
     }
 
-    this.setPrintPageOrientation('portrait', 'A4', '8mm 10mm 8mm 10mm');
+    this.setPrintPageOrientation('portrait', 'A4', '5mm 6mm 5mm 6mm');
     document.body.classList.remove('print-landscape', 'print-monthly', 'print-yearly', 'print-register', 'print-legal', 'print-slip', 'print-formb');
     document.body.classList.add('print-taste', 'print-portrait');
+    const sheetEl = document.getElementById('tastePrintableArea');
+    const cleanupZoom = () => {
+      if (sheetEl) sheetEl.style.zoom = '';
+      window.removeEventListener('afterprint', cleanupZoom);
+    };
+    window.addEventListener('afterprint', cleanupZoom);
     setTimeout(() => {
+      try {
+        if (sheetEl) {
+          sheetEl.style.zoom = '';
+          if (sheetEl.scrollHeight > 1045) {
+            const scale = Math.max(0.75, Math.min(1, 1045 / sheetEl.scrollHeight));
+            sheetEl.style.zoom = scale.toFixed(3);
+          }
+        }
+      } catch(e) {}
       window.print();
     }, 150);
   },
@@ -11051,7 +11268,7 @@ const app = {
     const headers = [
       "अ. क्र.", "दिनांक", "वार", "तयार केलेला आहार (मेन्यू)", 
       "चव घेतल्याची वेळ", "चव घेणाऱ्याचे नाव", "पद", 
-      "आहाराचा दर्जा", "चव अभिप्राय (शेरा)", "स्वाक्षरी"
+      "चव अभिप्राय", "स्वाक्षरी"
     ];
 
     const rows = [];
@@ -11074,7 +11291,6 @@ const app = {
           "—",
           "—",
           "—",
-          "—",
           "रविवार सुट्टी",
           "—"
         ]);
@@ -11088,7 +11304,6 @@ const app = {
           serialNum++,
           `${dayPad}/${parts[1]}/${year}`,
           dayName,
-          "—",
           "—",
           "—",
           "—",
@@ -11113,21 +11328,20 @@ const app = {
           "",
           "",
           "",
-          "",
           ""
         ]);
         continue;
       }
 
       const menuName = this.getDisplayMenuName(rec);
+      const qVal = taste ? this.normalizeTasteFeedback(taste.quality || taste.tasteRemark) : 'उत्कृष्ट';
       if (!taste) {
         taste = {
           time: '12:00 PM',
           menuName: menuName,
           testerName: this.data.settings.headmaster || 'मुख्याध्यापक',
           testerRole: 'मुख्याध्यापक',
-          quality: 'उत्कृष्ट',
-          tasteRemark: 'उत्तम'
+          quality: 'उत्कृष्ट'
         };
       }
 
@@ -11139,8 +11353,7 @@ const app = {
         taste.time || '12:00 PM',
         taste.testerName || '',
         taste.testerRole || '',
-        taste.quality || 'उत्कृष्ट',
-        taste.tasteRemark || 'उत्तम',
+        qVal,
         ""
       ]);
     }
@@ -11148,14 +11361,14 @@ const app = {
     const [yrS] = monthKey.split('-');
     const mName = this.getMonthNameMarathi(monthKey);
     const cleanUdise = (this.data && this.data.settings && this.data.settings.udise) || this.getActiveUdise() || '';
-    const fileBase = `${mName}_${yrS}_चव_नोंदवही_${cleanUdise}`;
+    const fileBase = `${mName}_${yrS}_दैनिक_भोजन_चव_नोंदवही_${cleanUdise}`;
 
     if (typeof XLSX !== 'undefined') {
       const wb = XLSX.utils.book_new();
       const wsData = [
         ["महाराष्ट्र शासन — शालेय शिक्षण व क्रीडा विभाग"],
         [this.data.settings.schoolName || 'शाळेचे नाव'],
-        [`प्रधानमंत्री पोषण शक्ती निर्माण योजना (PM POSHAN) — दैनिक भोजन चव तपासणी नोंदवही (${this.formatMonthDisplay(monthKey)})`],
+        [`दैनिक भोजन चव नोंदवही (${this.formatMonthDisplay(monthKey)})`],
         [],
         headers,
         ...rows
@@ -11166,7 +11379,7 @@ const app = {
     } else {
       let csvContent = "\uFEFF";
       csvContent += `"${this.data.settings.schoolName || 'शाळेचे नाव'}"\n`;
-      csvContent += `"प्रधानमंत्री पोषण शक्ती निर्माण योजना (PM POSHAN) — दैनिक भोजन चव तपासणी नोंदवही (${this.formatMonthDisplay(monthKey)})"\n\n`;
+      csvContent += `"दैनिक भोजन चव नोंदवही (${this.formatMonthDisplay(monthKey)})"\n\n`;
       csvContent += headers.map(h => `"${h}"`).join(',') + '\n';
       rows.forEach(r => {
         csvContent += r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',') + '\n';
@@ -13803,6 +14016,8 @@ const app = {
 
         // Automatic Taste record under Headmaster's name (01:00 PM on Mon-Fri, 09:30 AM on Sat)
         if (!this.data.tasteRecords[dateStr] || this.data.tasteRecords[dateStr].isAuto) {
+          const feedbackOptions = ["उत्कृष्ट", "चांगला", "उत्तम", "चविष्ट"];
+          const qVal = feedbackOptions[(Number(d) - 1) % feedbackOptions.length];
           const tasteTime = this.getDefaultTasteTime(dateStr);
           const tasteObj = {
             date: dateStr,
@@ -13810,8 +14025,8 @@ const app = {
             menuName: recP.menuName || menuVal,
             testerRole: 'मुख्याध्यापक',
             testerName: hmName,
-            quality: 'उत्कृष्ट',
-            tasteRemark: 'उत्तम: आहार ताजा, चविष्ट आणि अत्यंत चांगल्या प्रकारे शिजलेला आहे.',
+            quality: qVal,
+            tasteRemark: qVal,
             isAuto: true
           };
           this.data.tasteRecords[dateStr] = tasteObj;
