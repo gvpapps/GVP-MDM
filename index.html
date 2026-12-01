@@ -1399,18 +1399,14 @@
                         <input type="text" id="dailyTasteTime" class="form-control form-control-sm" value="01:00 PM" style="font-weight: 700; color: #0369a1;">
                       </div>
                       <div class="col-6 col-md-6">
-                        <label for="dailyTasteQuality" class="form-label mb-1" style="font-size: 0.78rem; font-weight: 700; color: #475569;">अन्नाचा दर्जा:</label>
+                        <label for="dailyTasteQuality" class="form-label mb-1" style="font-size: 0.78rem; font-weight: 700; color: #475569;">चव अभिप्राय:</label>
                         <select id="dailyTasteQuality" class="form-select form-select-sm" style="font-weight: 700; color: #15803d;">
                           <option value="उत्कृष्ट" selected>🌟 उत्कृष्ट</option>
+                          <option value="चांगला">👍 चांगला</option>
                           <option value="उत्तम">✅ उत्तम</option>
-                          <option value="समाधानकारक">👍 समाधानकारक</option>
+                          <option value="चविष्ट">😋 चविष्ट</option>
                         </select>
                       </div>
-                    </div>
-
-                    <div>
-                      <label for="dailyTasteRemark" class="form-label mb-1" style="font-size: 0.78rem; font-weight: 700; color: #475569;">चव अभिप्राय / शेरा:</label>
-                      <input type="text" id="dailyTasteRemark" class="form-control form-control-sm" value="उत्तम: आहार ताजा, चविष्ट आणि अत्यंत चांगल्या प्रकारे शिजलेला आहे." placeholder="अभिप्राय...">
                     </div>
                   </div>
 
@@ -1879,7 +1875,7 @@
             <div class="formb-header text-center">
               <div class="formb-title-banner">
                 <span class="banner-title-text">शालेय पोषण आहार योजना - प्रपत्र ब</span>
-                <span id="fbTitleSection" class="banner-title-section">(इ. 1 ते 5)</span>
+                <span id="fbPrintTitleSection" class="banner-title-section">(इ. 1 ते 5)</span>
               </div>
               <div class="formb-sub-title">शाळेने केंद्र प्रमुखांना दरमहा ५ तारखेपर्यंत द्यावयाचा अहवाल (२ प्रतीत)</div>
               <div class="formb-samiti-line">
@@ -2568,7 +2564,7 @@
                 <span><strong>जिल्हा:</strong> <span id="tasteSchoolDist">—</span></span>
               </div>
               <div class="taste-register-title">
-                प्रधानमंत्री पोषण शक्ती निर्माण योजना (PM POSHAN) — दैनिक भोजन चव तपासणी नोंदवही
+                दैनिक भोजन चव नोंदवही
               </div>
               <div class="taste-period-badge">
                 <strong>माहे:</strong> <span id="tasteRegisterMonthText">—</span>
@@ -2585,14 +2581,13 @@
                 <thead>
                   <tr class="table-header-row">
                     <th style="width: 5%;">अ. क्र.</th>
-                    <th style="width: 14%;">दिनांक व वार</th>
-                    <th style="width: 17%;">तयार केलेला आहार</th>
+                    <th style="width: 13%;">दिनांक व वार</th>
+                    <th style="width: 24%;">तयार केलेला आहार</th>
                     <th style="width: 8%;">वेळ</th>
-                    <th style="width: 20%;">चव घेणाऱ्याचे नाव व पद</th>
-                    <th style="width: 8%;">दर्जा</th>
-                    <th style="width: 13%;">चव अभिप्राय</th>
-                    <th style="width: 15%;">स्वाक्षरी</th>
-                    <th style="width: 6%;" class="no-print">कृती</th>
+                    <th style="width: 21%;">चव घेणाऱ्याचे नाव व पद</th>
+                    <th style="width: 12%;">चव अभिप्राय</th>
+                    <th style="width: 12%;">स्वाक्षरी</th>
+                    <th style="width: 5%;" class="no-print">कृती</th>
                   </tr>
                 </thead>
                 <tbody id="tasteRegisterTableBody">
@@ -2657,7 +2652,7 @@
                 </div>
 
                 <div class="row g-3 mb-3">
-                  <div class="col-md-5">
+                  <div class="col-md-4">
                     <label class="form-label" for="tasteFormTesterSelect"><strong>चव घेणारे (पद व व्यक्ती निवडा):</strong></label>
                     <select class="form-select" id="tasteFormTesterSelect" onchange="app.onTasteTesterSelectChange()">
                       <option value="headmaster" selected>मुख्याध्यापक (Headmaster)</option>
@@ -2672,55 +2667,15 @@
                     <input type="text" class="form-control" id="tasteFormTesterName" placeholder="श्री. / श्रीमती..." required>
                     <input type="hidden" id="tasteFormTesterRole" value="मुख्याध्यापक">
                   </div>
-                  <div class="col-md-3">
-                    <label class="form-label" for="tasteFormQuality"><strong>आहाराचा दर्जा:</strong></label>
+                  <div class="col-md-4">
+                    <label class="form-label" for="tasteFormQuality"><strong>चव अभिप्राय:</strong></label>
                     <select class="form-select" id="tasteFormQuality">
-                      <option value="उत्कृष्ट" selected>उत्कृष्ट (Excellent)</option>
-                      <option value="उत्तम">उत्तम (Very Good)</option>
-                      <option value="चांगला">चांगला (Good)</option>
-                      <option value="समाधानकारक">समाधानकारक (Satisfactory)</option>
+                      <option value="उत्कृष्ट" selected>🌟 उत्कृष्ट</option>
+                      <option value="चांगला">👍 चांगला</option>
+                      <option value="उत्तम">✅ उत्तम</option>
+                      <option value="चविष्ट">😋 चविष्ट</option>
                     </select>
                   </div>
-                </div>
-
-                <div class="mb-3">
-                  <label class="form-label" for="tasteFormRemarkSelect"><strong>संक्षिप्त अभिप्राय निवडा (Short Remark):</strong></label>
-                  <select class="form-select mb-2" id="tasteFormRemarkSelect" onchange="app.onTasteRemarkSelectChange()">
-                    <option value="" disabled selected>-- अभिप्राय निवडा --</option>
-                    <option value="उत्तम">उत्तम</option>
-                    <option value="चविष्ट">चविष्ट</option>
-                    <option value="चांगली">चांगली</option>
-                    <option value="आळणी">आळणी</option>
-                    <option value="manual">इतर (मॅन्युअली संक्षिप्त शेरा लिहा)</option>
-                  </select>
-                  <div class="taste-chips-container mb-2">
-                    <button type="button" class="taste-chip positive" onclick="app.setQuickRemark('उत्तम')">
-                      🌟 उत्तम
-                    </button>
-                    <button type="button" class="taste-chip positive" onclick="app.setQuickRemark('चविष्ट')">
-                      😋 चविष्ट
-                    </button>
-                    <button type="button" class="taste-chip positive" onclick="app.setQuickRemark('चांगली')">
-                      👍 चांगली
-                    </button>
-                    <button type="button" class="taste-chip positive" onclick="app.setQuickRemark('पौष्टिक')">
-                      🥗 पौष्टिक
-                    </button>
-                    <button type="button" class="taste-chip positive" onclick="app.setQuickRemark('दर्जेदार')">
-                      🥣 दर्जेदार
-                    </button>
-                    <button type="button" class="taste-chip corrective" onclick="app.setQuickRemark('आळणी')">
-                      ⚠️ आळणी
-                    </button>
-                    <button type="button" class="taste-chip corrective" onclick="app.setQuickRemark('कमी तिखट')">
-                      ⚠️ कमी तिखट
-                    </button>
-                  </div>
-                </div>
-
-                <div class="mb-3">
-                  <label class="form-label" for="tasteFormRemark"><strong>चव अभिप्राय (संक्षिप्त शेरा):</strong></label>
-                  <input type="text" class="form-control" id="tasteFormRemark" placeholder="संक्षिप्त शेरा (उदा. उत्तम, चविष्ट, चांगली)" required>
                 </div>
 
                 <div class="modal-footer-custom">
